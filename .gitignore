@@ -1,0 +1,12 @@
+node_modules/
+dist/
+ios/
+build/
+.env*
+*.p8
+*.p12
+*.mobileprovision
+web/vendor/speech/kokoro.web.js
+web/vendor/speech/models/kokoro/onnx/*.bin
+web/vendor/speech/models/kokoro/voices/*.bin
+web/audio/names/

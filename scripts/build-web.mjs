@@ -1,0 +1,41 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import {fileURLToPath} from 'node:url';
+export const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const candidates=[process.env.SCENIC_WEB_SOURCE,path.resolve(root,'build/game-source/scenicroute'),path.resolve(root,'../scenicroute'),path.resolve(root,'../scenic-route/dist')].filter(Boolean);
+const source=candidates.find(p=>fs.existsSync(path.join(p,'host-audio.js')));
+if(!source)throw Error('Existing Scenic Route source missing. Set SCENIC_WEB_SOURCE or keep scenicroute-app beside scenicroute in Bluffle.');
+const dest=path.join(root,'dist');
+fs.mkdirSync(dest,{recursive:true});fs.cpSync(source,dest,{recursive:true});
+fs.cpSync(path.join(root,'web'),dest,{recursive:true});
+let app=fs.readFileSync(path.join(dest,'app.js'),'utf8');
+function change(from,to){if(!app.includes(from))throw Error('Scenic Route changed: missing patch '+from.slice(0,65));app=app.replace(from,to);}
+change('function speakLine(text,voice) {','function speakLine(text,voice) {\n return Promise.resolve(false); // Installed app never uses the phone voice.');
+change('function showPlayers() {','function showPlayers() {\n if(window.ScenicNames)ScenicNames.currentPlayers=[...players];');
+change('</span></span></button></div>`;','</span></span><span class="name-audio-state ${ScenicNames?.status(p).source===\'offline\'?\'offline\':\'\'}" role="status" aria-label="${escapeHtml(ScenicNames?.status(p).label||\'Preparing name\')}" title="${escapeHtml(ScenicNames?.status(p).label||\'Preparing name\')}">${ScenicNames?.status(p).state===\'ready\'?\'✓\':ScenicNames?.status(p).state===\'error\'?\'!\':\'…\'}</span></button></div>`;');
+// Use window-qualified access while the module graph is still loading.
+app=app.replaceAll('ScenicNames?.','window.ScenicNames?.');
+change('savePrefs(); showPlan();','savePrefs(); showPlan();\n window.ScenicNames?.prepareAll(players).catch(()=>{});');
+change("const serial=transition('prepare');run.nameAudioError='';","const serial=transition('prepare');run.nameAudioError='';\n await window.ScenicNamesReady;\n await window.ScenicNames.prepareAll(run.names);\n if(!valid(serial))return;\n try{await window.ScenicNarration.preload(run.names);}catch{run.nameAudioError=run.names.find(name=>window.ScenicNames.status(name).state!==\"ready\")||run.names[0];paint();return;}");
+change('async function checkMicrophoneAccess(){','async function checkMicrophoneAccess(){\n if(window.ScenicNative?.present){stopRecognition();cancelAudio();try{const p=await ScenicNative.permissions();$("micHint").textContent=p.microphone&&p.speech?(p.onDevice?"Offline voice recognition ready. Test a name before setting off.":"Offline speech recognition is unavailable on this iPhone."):"Allow both microphone and speech recognition in iPhone Settings.";}catch(e){$("micHint").textContent=e.message;}return;}');
+// Do not prime or invoke Apple's synthetic voice in the installed app.
+change('if(!speechPrimed&&speech&&window.SpeechSynthesisUtterance)','if(false&&!speechPrimed&&speech&&window.SpeechSynthesisUtterance)');
+change('function startShow() {','async function startShow() {\n if(window.ScenicNative?.present&&requestVoice&&!run){unlockHost();try{const p=await ScenicNative.permissions();if(!p.microphone||!p.speech||!p.onDevice){$("startError").textContent="Allow microphone and offline speech recognition, or turn voice controls off in Advanced settings.";return;}}catch(e){$("startError").textContent=e.message;return;}}');
+change('if("serviceWorker" in navigator&&location.protocol!=="file:")','if(!window.ScenicNative?.present&&"serviceWorker" in navigator&&location.protocol!=="file:")');
+app+='\nwindow.addEventListener("name-audio-ready",()=>showPlayers());\nwindow.addEventListener("name-audio-changed",()=>{if(!run)showPlayers();});\nwindow.addEventListener("scenic-native-interruption",()=>{if(run&&!run.paused)pause();});\n';
+fs.writeFileSync(path.join(dest,'app.js'),app);
+const narration=path.join(dest,'narration.js');fs.writeFileSync(narration,fs.readFileSync(narration,'utf8').replace('const assets=()=>window.SCENIC_HOST_AUDIO?.assets||{};','const assets=()=>({...window.SCENIC_HOST_AUDIO?.assets,...window.ScenicNames?.assets()});'));
+const index=path.join(dest,'index.html');let html=fs.readFileSync(index,'utf8');
+html=html.replace('<script defer src="./app.js?', '<script defer src="./common-name-audio.js"></script><script defer src="./native-adapter.js"></script><script type="module" src="./native-names.js"></script><script defer src="./app.js?');
+html=html.replace('</head>','<link rel="stylesheet" href="./native.css"></head>');
+html=html.replace('<div class="voice-control"><label for="hostVoice">','<div class="voice-control native-device-voice" hidden><label for="hostVoice">');
+html=html.replace('<div class="advanced-content">','<div class="advanced-content"><section class="native-settings"><h3>App audio checks</h3><button class="outline" type="button" id="nativeRoute">Check car audio route</button><p id="nativeRouteStatus" class="small" role="status"></p><button class="outline" type="button" id="retryNames">Prepare player names again</button><p class="small">Joe’s common names are included. Other names prepare on this device before play. No player names or ages are sent to a speech service.</p></section>');
+fs.writeFileSync(index,html);
+const context={};vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(dest,'host-audio.js'),'utf8'),context);
+const urls=[...Object.values(context.SCENIC_HOST_AUDIO.assets),...Object.values(context.SCENIC_HOST_AUDIO.voicePacks||{}).flatMap(p=>Object.values(p.assets||{}))];
+const missing=[...new Set(urls)].filter(u=>!fs.existsSync(path.join(dest,u)));
+if(missing.length)throw Error('Missing Joe recordings: '+missing.join(', '));
+const parts=JSON.parse(fs.readFileSync(path.join(dest,'vendor/speech/models/kokoro/onnx/parts.json')));
+for(const part of parts.parts)if(!fs.existsSync(path.join(dest,'vendor/speech/models/kokoro/onnx',part.file)))throw Error('Offline model part missing: '+part.file);
+console.log('Built native web assets from',source,'with',new Set(urls).size,'Joe clips; no phone voice or native service worker.');

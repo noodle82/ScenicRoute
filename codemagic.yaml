@@ -1,0 +1,75 @@
+workflows:
+  scenic-route-simulator:
+    name: Scenic Route — native voice check
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      node: "22"
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install locked dependencies and bundled speech assets
+        script: |
+          cd "$CM_BUILD_DIR"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/fetch-game-source.mjs
+          node scripts/fetch-voice-assets.mjs
+          npm test
+      - name: Prepare native app
+        script: |
+          cd "$CM_BUILD_DIR"
+          npm run ios:prepare
+      - name: Compile and exercise native voice in iPhone simulator
+        script: |
+          cd "$CM_BUILD_DIR"
+          node scripts/test-ios-speech-simulator.mjs
+    artifacts:
+      - build/speech-diagnostics/**
+      - build/speech-simulator/Build/Products/Debug-iphonesimulator/*.app
+
+  scenic-route-testflight:
+    name: Scenic Route — TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: bluffle_apple
+    environment:
+      node: "22"
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: uk.co.bluffle.scenicroute
+    scripts:
+      - name: Install locked dependencies and bundled speech assets
+        script: |
+          cd "$CM_BUILD_DIR"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/fetch-game-source.mjs
+          node scripts/fetch-voice-assets.mjs
+          npm test
+      - name: Prepare native app
+        script: |
+          cd "$CM_BUILD_DIR"
+          npm run ios:prepare
+      - name: Verify native voice before signing
+        script: |
+          cd "$CM_BUILD_DIR"
+          node scripts/test-ios-speech-simulator.mjs
+      - name: Apply Scenic Route signing profile
+        script: |
+          cd "$CM_BUILD_DIR"
+          xcode-project use-profiles
+      - name: Create signed TestFlight build
+        script: |
+          cd "$CM_BUILD_DIR"
+          xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - build/speech-diagnostics/**
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false

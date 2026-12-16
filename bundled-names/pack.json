@@ -1,0 +1,161 @@
+{
+  "voice": "Grandfather Joe",
+  "voiceId": "0lp4RIz96WD1RUtvEu3Q",
+  "firstNames": 1000,
+  "familyTitles": 33,
+  "aliases": {
+    "Daddie": "Daddy",
+    "Mummie": "Mummy"
+  },
+  "files": 1033,
+  "sha256": "fb032a8182f17ade0902b9dd693016f776c114b3b0b6d81f0e443784c46f85b1",
+  "parts": [
+    {
+      "file": "names-01.bin",
+      "bytes": 524288,
+      "sha256": "b29a8fbb89229494e8537f90285e2645d29a35ada284c1f3697d293c215d7d77"
+    },
+    {
+      "file": "names-02.bin",
+      "bytes": 524288,
+      "sha256": "be0a9dcd8af62885fccc0ca45d0661d7c33c67d64006718a2c8e1028036b8b15"
+    },
+    {
+      "file": "names-03.bin",
+      "bytes": 524288,
+      "sha256": "49a5c510195835feb9ed85729ef5d6416d6b161d6a2a980f6fe6d2ca4a69c9de"
+    },
+    {
+      "file": "names-04.bin",
+      "bytes": 524288,
+      "sha256": "85b190eacf74b92731b120a8b2412ac6bafb23bfe62d6eeb8d1ec404cf5d9c75"
+    },
+    {
+      "file": "names-05.bin",
+      "bytes": 524288,
+      "sha256": "af8b1c8525b46f4ec482a95b766123c333c371f44464b28bf1e0141b45af1a9a"
+    },
+    {
+      "file": "names-06.bin",
+      "bytes": 524288,
+      "sha256": "028c8a0d962360c7665e140dfddb2ca958920f52fdec22b5e27a63b679766bdd"
+    },
+    {
+      "file": "names-07.bin",
+      "bytes": 524288,
+      "sha256": "5e218b99e35b33c40caf5f1209b17b5e794d18c46ede5911ffcf243df2cfa89f"
+    },
+    {
+      "file": "names-08.bin",
+      "bytes": 524288,
+      "sha256": "75271f3f9936f8149de331cfafccc9e6866e5af3bad62642c876082b517e7e1f"
+    },
+    {
+      "file": "names-09.bin",
+      "bytes": 524288,
+      "sha256": "26f0fa82cf7aa9296bfa8d1de3ec405f562ff0d29de0dd0938b619251b52f6e1"
+    },
+    {
+      "file": "names-10.bin",
+      "bytes": 524288,
+      "sha256": "732202270453091f284bdbcb6b9f91257cb75a92344a7a6e51d65364854796ff"
+    },
+    {
+      "file": "names-11.bin",
+      "bytes": 524288,
+      "sha256": "05df7412416b72216a259472224913a7773151beb9647a0572fef1097b8a5802"
+    },
+    {
+      "file": "names-12.bin",
+      "bytes": 524288,
+      "sha256": "1a35c3f9ca527b50d1ab91afa77824601034d8af9844711a6afd9f006122c71b"
+    },
+    {
+      "file": "names-13.bin",
+      "bytes": 524288,
+      "sha256": "f62f91379a608d972821e0f09d9eb0e52c66751c5b478963d1ab3e60c9a7349a"
+    },
+    {
+      "file": "names-14.bin",
+      "bytes": 524288,
+      "sha256": "25d049d6938db4c05250ad4a6491cf9bb41bf53aba6a7cc8617d74ab16601bee"
+    },
+    {
+      "file": "names-15.bin",
+      "bytes": 524288,
+      "sha256": "860e79b440d269484b7d6dfe0b5b0abc80e84b9e371c0b559dc1bdfa4b18fe7b"
+    },
+    {
+      "file": "names-16.bin",
+      "bytes": 524288,
+      "sha256": "62be831f5cab34711be5eaa070531510e4a9ce64122387ff0af06e09dcbbd9c0"
+    },
+    {
+      "file": "names-17.bin",
+      "bytes": 524288,
+      "sha256": "965fbb3a4d8bc4a700593e0dbca26e260bbc8e4da72bb092720ae7635705135b"
+    },
+    {
+      "file": "names-18.bin",
+      "bytes": 524288,
+      "sha256": "20d9d95ecdbc2569cc03f7bf7767b03268515efb3d760e46a13d2465036ed791"
+    },
+    {
+      "file": "names-19.bin",
+      "bytes": 524288,
+      "sha256": "19af4b7df31b4800c2dca87e9bc648caa0c9e24ce8883579e9285c419023787d"
+    },
+    {
+      "file": "names-20.bin",
+      "bytes": 524288,
+      "sha256": "c0005636e1c085bf9c812768a822fa87b2bff2f510d97958b65fe5d406e379f9"
+    },
+    {
+      "file": "names-21.bin",
+      "bytes": 524288,
+      "sha256": "b9e7c57bbd7bca4d275231423825a7d222049472e055a66c6793bd4b6c7e3743"
+    },
+    {
+      "file": "names-22.bin",
+      "bytes": 524288,
+      "sha256": "a0d6a0ff2638938bb4ffb03ddf106a1e8e2706ed2f5ece6aeaaa09e930cf9805"
+    },
+    {
+      "file": "names-23.bin",
+      "bytes": 524288,
+      "sha256": "8f0bf013e9b10b4c0f6d666babd55d05a43d4d9d1a6ce20b0b794daba762cbfa"
+    },
+    {
+      "file": "names-24.bin",
+      "bytes": 524288,
+      "sha256": "21b4d22911d19dd2e1e6b447ac1b6eb385e7bb3a60a65dcc9ee0317cbec19c16"
+    },
+    {
+      "file": "names-25.bin",
+      "bytes": 524288,
+      "sha256": "c879e0d53c0fea7870a96758294ebf2099789b92e27ceeb079a810f30305d1bd"
+    },
+    {
+      "file": "names-26.bin",
+      "bytes": 524288,
+      "sha256": "e7338d9c454dd7f1830b9e08000266780ef1b7f489d30bbf596d4c3c7afc6110"
+    },
+    {
+      "file": "names-27.bin",
+      "bytes": 524288,
+      "sha256": "6e654f8ee21ec8bb7cfb4278962f6c816db7c5d10b783e7d28fdb9d1f790fd37"
+    },
+    {
+      "file": "names-28.bin",
+      "bytes": 524288,
+      "sha256": "1b019de592ff890aa246d5413df158db3f03c54189fdbd2e399758d11fbb4e61"
+    },
+    {
+      "file": "names-29.bin",
+      "bytes": 114592,
+      "sha256": "e5498bc8df4e72c62545dd186939c25c980c39fb41c29d3cf4d6e9ef7b0a172b"
+    }
+  ],
+  "generatedCharacters": 5514,
+  "runtimePaidRequests": false
+}

@@ -1,0 +1,21 @@
+import {NameAudio,indexedNameStore} from './name-audio.js';
+import {NativeSpeechEngine} from './native-speech.js';
+import {trimmedSpeech} from './audio-trim.js';
+const report=window.__scenicSpeechProbe={stage:'starting',finished:false,pass:false,clips:[]};
+function update(stage){report.stage=stage;document.getElementById('progress').textContent=stage;window.webkit?.messageHandlers?.scenicSpeechProbe?.postMessage(JSON.stringify(report));}
+try{
+ report.registered=!!window.Capacitor?.Plugins?.ScenicOfflineVoice&&!!window.Capacitor?.Plugins?.ScenicDevice;
+ if(!report.registered)throw Error('The installed app has not registered both native plugins.');
+ const engine=new NativeSpeechEngine(),store=indexedNameStore();let generated=0;
+ const names=new NameAudio({store,offline:async text=>{generated++;const a=await engine.generate(text+'.','bm_george');return{...a,samples:trimmedSpeech(a.samples,a.sampleRate)};}});
+ for(const text of ['Vespera','Zoravella']){
+  update('Preparing '+text+' on this device');const start=performance.now(),row=await names.prepare(text);
+  if(row.state!=='ready')throw Error(row.error||'Name was not saved.');
+  const saved=await store.get(names.key(text,'bm_george'));if(!saved?.size)throw Error('Saved name audio missing.');
+  const restored=new NameAudio({store,offline:async()=>{throw Error('Saved name tried to generate twice.');}});
+  if((await restored.prepare(text)).state!=='ready')throw Error('Saved name could not be restored.');
+  report.clips.push({name:text,ready:true,bytes:saved.size,ms:Math.round(performance.now()-start)});
+ }
+ if(generated!==2)throw Error('The native diagnostic did not generate two fresh names.');
+ report.nativeGenerationCalls=generated;report.pass=true;report.finished=true;update('passed');
+}catch(error){report.error=error.message;report.finished=true;update('failed');}

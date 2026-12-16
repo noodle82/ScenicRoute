@@ -1,0 +1,3 @@
+.name-audio-state{position:absolute;right:12px;top:8px;font-size:12px;line-height:18px;width:18px;height:18px;border-radius:50%;background:#ffffffd9;color:#23855e;text-align:center;pointer-events:none}.native-settings h3{font-size:18px;margin:12px 0}.native-settings{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}.native-settings input{display:block;width:100%;max-width:100%;font-size:16px}.native-settings label{display:block;margin:12px 0}.native-settings details{margin-top:12px}#nativeRouteStatus{overflow-wrap:anywhere;font-size:11px}.playing{padding-bottom:env(safe-area-inset-bottom)}
+
+.native-device-voice{display:none!important}

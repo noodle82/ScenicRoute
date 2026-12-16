@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/noodle82/Bluffle.git",
+  "commit": "9c714986541d06fa5514507b39b296fde9afafa2",
+  "directory": "scenicroute",
+  "purpose": "Reuse the existing game and audio at build time without uploading them again. The installed app includes all assets."
+}
