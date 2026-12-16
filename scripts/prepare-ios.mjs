@@ -12,6 +12,7 @@ run(process.execPath,['scripts/fetch-voice-assets.mjs']);
 run(process.execPath,['scripts/build-web.mjs']);
 if(!fs.existsSync('ios/App/App.xcodeproj'))run(process.execPath,[cap,'add','ios','--packagemanager','CocoaPods']);
 run(process.execPath,['scripts/install-native-speech.mjs']);
+run(process.execPath,['scripts/prepare-onnx-runtime.mjs']);
 run(process.execPath,[cap,'sync','ios']);
 const project='ios/App/App.xcodeproj/project.pbxproj';let text=fs.readFileSync(project,'utf8');
 if(!/CURRENT_PROJECT_VERSION\s*=/.test(text)||!/MARKETING_VERSION\s*=/.test(text))throw Error('Unexpected Xcode project template.');

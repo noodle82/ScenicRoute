@@ -26,6 +26,8 @@ In Codemagic, select the branch containing this folder and run **Scenic Route â€
 
 Build artifacts include `speech-diagnostics/speech-report.json`, simulator screenshots and build/runtime logs. A Windows/Edge pass does not establish that this check has passed. This workspace has not compiled Swift or produced an IPA.
 
+The ONNX native runtime is pinned to 1.22.0. Its iOS XCFramework is obtained from the official Microsoft.ML.OnnxRuntime NuGet package, checked against its published SHA-512, and paired with hash-pinned Objective-C files from the matching Microsoft release commit. Both CocoaPods dependencies use these verified local paths because the upstream download.onnxruntime.ai host currently has a certificate mismatch. TLS verification is never disabled.
+
 The CI download is a **build-time dependency only**. All required model parts, tokenizer data and male voice data are included in the installed app. No speech-model download is required on the first offline launch.
 
 ## TestFlight signing

@@ -23,7 +23,11 @@ export function configureNativeSpeech(projectRoot=root){
  const platform=/^([ \t]*)platform\s*:ios\s*,\s*['"]([\d.]+)['"]/gm;
  if(platform.test(pods))pods=pods.replace(platform,(_,indent,version)=>indent+"platform :ios, '"+supportedMinimum(version)+"'");
  else pods="platform :ios, '"+NATIVE_SPEECH_MIN_IOS+"'\n"+pods;
- if(!pods.includes("pod 'onnxruntime-objc'")){if(!/target ['"]App['"] do/.test(pods))throw Error('Missing App CocoaPods target');pods=pods.replace(/target ['"]App['"] do/,"target 'App' do\n  pod 'onnxruntime-objc', '1.22.0'");}
+ // Both upstream pod archives use the broken download.onnxruntime.ai host.
+ // Resolve both from verified local packages instead of disabling TLS checks.
+ pods=pods.replace(/^[ \t]*pod ['"]onnxruntime-(?:c|objc)['"][^\r\n]*\r?\n/gm,'');
+ if(!/target ['"]App['"] do/.test(pods))throw Error('Missing App CocoaPods target');
+ pods=pods.replace(/target ['"]App['"] do/,"target 'App' do\n  pod 'onnxruntime-c', :path => '../../build/native-runtime/onnxruntime-c'\n  pod 'onnxruntime-objc', :path => '../../build/native-runtime/onnxruntime-objc'");
  fs.writeFileSync(podfile,pods);
  // Capacitor 8.6's SceneDelegate constructs the root controller in code.
  // The storyboard customClass alone is not enough on this template.
