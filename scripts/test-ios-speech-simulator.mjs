@@ -9,7 +9,16 @@ if(!simulator)throw Error('No iOS simulator runtime is installed on this Mac; na
 const derive=path.resolve('build/speech-simulator');
 const result=spawnSync('xcodebuild',['-workspace','ios/App/App.xcworkspace','-scheme','App','-configuration','Debug','-sdk','iphonesimulator','-destination','id='+simulator.udid,'-derivedDataPath',derive,'CODE_SIGNING_ALLOWED=NO','build'],{encoding:'utf8',maxBuffer:32*1024*1024,timeout:900000});
 fs.writeFileSync(out+'/simulator-build.log',(result.stdout||'')+'\n'+(result.stderr||''));
-if(result.status!==0)throw Error('Native simulator compilation failed. See speech-diagnostics/simulator-build.log; no TestFlight upload should proceed.');
+if(result.status!==0){
+ const lines=((result.stdout||'')+'\n'+(result.stderr||'')).split(/\r?\n/);
+ const diagnostics=lines.flatMap((line,index)=>/^(?:\/.*:\d+:\d+: (?:fatal )?error:|xcodebuild: error:|error:)/.test(line)?[{line,index}]:[]);
+ const unique=[...new Map(diagnostics.map(item=>[item.line,item])).values()].slice(0,6);
+ console.error('Xcode compilation diagnostics:');
+ if(unique.length)for(const item of unique)console.error(lines.slice(Math.max(0,item.index-1),item.index+4).join('\n'));
+ else console.error(lines.slice(-35).join('\n'));
+ if(result.error)console.error('Build process error:',result.error.message);
+ throw Error('Native simulator compilation failed: '+(unique[0]?.line||result.error?.message||'see speech-diagnostics/simulator-build.log'));
+}
 const app=derive+'/Build/Products/Debug-iphonesimulator/App.app';if(!fs.existsSync(app))throw Error('Simulator app not found');
 if(simulator.state!=='Booted')run('xcrun',['simctl','boot',simulator.udid]);
 run('xcrun',['simctl','bootstatus',simulator.udid,'-b']);

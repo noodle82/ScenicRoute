@@ -60,7 +60,7 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
          "listening":listeningID != nil,"ios":UIDevice.current.systemVersion]
     }
     @objc func status(_ call: CAPPluginCall) { DispatchQueue.main.async { call.resolve(self.route()) } }
-    @objc func requestPermissions(_ call: CAPPluginCall) {
+    @objc public override func requestPermissions(_ call: CAPPluginCall) {
         SFSpeechRecognizer.requestAuthorization { speech in
             AVAudioSession.sharedInstance().requestRecordPermission { mic in
                 DispatchQueue.main.async { call.resolve(["microphone":mic,"speech":speech == .authorized,"onDevice":self.recognizer?.supportsOnDeviceRecognition ?? false]) }
