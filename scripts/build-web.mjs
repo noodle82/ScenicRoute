@@ -36,6 +36,11 @@ const context={};vm.createContext(context);vm.runInContext(fs.readFileSync(path.
 const urls=[...Object.values(context.SCENIC_HOST_AUDIO.assets),...Object.values(context.SCENIC_HOST_AUDIO.voicePacks||{}).flatMap(p=>Object.values(p.assets||{}))];
 const missing=[...new Set(urls)].filter(u=>!fs.existsSync(path.join(dest,u)));
 if(missing.length)throw Error('Missing Joe recordings: '+missing.join(', '));
+vm.runInContext(fs.readFileSync(path.join(dest,'common-name-audio.js'),'utf8'),context);
+const nameUrls=Object.values(context.SCENIC_NAME_AUDIO||{});
+if(!context.SCENIC_NAME_AUDIO?.mum||!context.SCENIC_NAME_AUDIO?.dad)throw Error('Mum and Dad must be bundled Joe recordings.');
+const missingNames=[...new Set(nameUrls)].filter(u=>!fs.existsSync(path.join(dest,u)));
+if(missingNames.length)throw Error('Missing bundled Joe names: '+missingNames.join(', '));
 const parts=JSON.parse(fs.readFileSync(path.join(dest,'vendor/speech/models/kokoro/onnx/parts.json')));
 for(const part of parts.parts)if(!fs.existsSync(path.join(dest,'vendor/speech/models/kokoro/onnx',part.file)))throw Error('Offline model part missing: '+part.file);
 console.log('Built native web assets from',source,'with',new Set(urls).size,'Joe clips; no phone voice or native service worker.');

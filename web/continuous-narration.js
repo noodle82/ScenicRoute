@@ -1,11 +1,25 @@
 import {speechBounds} from './audio-trim.js';
-export function continuousNarration(base,{contextFactory=()=>new (window.AudioContext||window.webkitAudioContext)(),fetchClip=url=>fetch(url)}={}){
+export async function recordingBytes(url,{fetchClip=value=>fetch(value),baseURL=globalThis.location?.href}={}){
+ const response=await fetchClip(url);
+ // Capacitor's iOS media handler returns URLResponse, not HTTPURLResponse.
+ // Its bundled MP3s have status 0 and ok=false despite containing valid bytes.
+ let localMedia=false;
+ if(response.status===0&&baseURL){
+  const page=new URL(baseURL),requested=new URL(url,page),returned=response.url?new URL(response.url,page):requested;
+  localMedia=page.protocol==='capacitor:'&&requested.protocol===page.protocol&&requested.host===page.host&&returned.protocol===page.protocol&&returned.host===page.host;
+ }
+ if(!response.ok&&!localMedia)throw Error('Name or host recording is unavailable: '+url+' (status '+response.status+').');
+ const bytes=await response.arrayBuffer();
+ if(!bytes.byteLength)throw Error('Name or host recording is empty: '+url);
+ return bytes;
+}
+export function continuousNarration(base,{contextFactory=()=>new (window.AudioContext||window.webkitAudioContext)(),fetchClip=url=>fetch(url),baseURL=globalThis.location?.href}={}){
  let context,serial=0,sources=[],finishPending;
  const cache=new Map();
  const arm=()=>{context??=contextFactory();if(context.state!=='running')context.resume().catch(()=>{});};
  async function decode(url){
   if(cache.has(url)){const value=cache.get(url);cache.delete(url);cache.set(url,value);return value;}
-  const pending=(async()=>{arm();const r=await fetchClip(url);if(!r.ok)throw Error('Name or host recording is unavailable.');const raw=await r.arrayBuffer(),decoded=await context.decodeAudioData(raw);let bounds;
+  const pending=(async()=>{arm();const raw=await recordingBytes(url,{fetchClip,baseURL}),decoded=await context.decodeAudioData(raw);let bounds;
    // Treat silence as padding; keep breath/word endings rather than clipping to a fixed length.
    bounds=speechBounds(decoded.getChannelData(0),decoded.sampleRate);
    const output=context.createBuffer(decoded.numberOfChannels,bounds.end-bounds.start,decoded.sampleRate);

@@ -1,6 +1,16 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {continuousNarration} from '../web/continuous-narration.js';
+import {continuousNarration,recordingBytes} from '../web/continuous-narration.js';
+test('bundled iOS recordings accept status zero, while HTTP failures and empty files fail',async()=>{
+ const bytes=new Uint8Array([73,68,51]).buffer;
+ const local={ok:false,status:0,url:'capacitor://localhost/audio/names/mum.mp3',arrayBuffer:async()=>bytes};
+ const options={baseURL:'capacitor://localhost/index.html',fetchClip:async()=>local};
+ assert.equal(await recordingBytes('./audio/names/mum.mp3',options),bytes);
+ await assert.rejects(recordingBytes('./audio/names/mum.mp3',{...options,baseURL:'https://example.com/'}),/unavailable/);
+ await assert.rejects(recordingBytes('https://example.com/mum.mp3',options),/unavailable/);
+ await assert.rejects(recordingBytes('./missing.mp3',{...options,fetchClip:async()=>({...local,status:404})}),/unavailable/);
+ await assert.rejects(recordingBytes('./empty.mp3',{...options,fetchClip:async()=>({...local,arrayBuffer:async()=>new ArrayBuffer(0)})}),/empty/);
+});
 test('Joe–name–Joe uses one audio timeline with no inserted pause or synthesis',async()=>{
  const starts=[],nodes=[];let cancelled=0,fetches=0;
  const samples=new Float32Array(1200).fill(.1);

@@ -1,11 +1,25 @@
 import {NameAudio,indexedNameStore} from './name-audio.js';
 import {NativeSpeechEngine} from './native-speech.js';
 import {trimmedSpeech} from './audio-trim.js';
+import {recordingBytes} from './continuous-narration.js';
+import {speechBounds} from './audio-trim.js';
 const report=window.__scenicSpeechProbe={stage:'starting',finished:false,pass:false,clips:[]};
 function update(stage){report.stage=stage;document.getElementById('progress').textContent=stage;window.webkit?.messageHandlers?.scenicSpeechProbe?.postMessage(JSON.stringify(report));}
 try{
  report.registered=!!window.Capacitor?.Plugins?.ScenicOfflineVoice&&!!window.Capacitor?.Plugins?.ScenicDevice;
  if(!report.registered)throw Error('The installed app has not registered both native plugins.');
+ // Exercise the same local media loader as Meet the players inside WKWebView.
+ // OfflineAudioContext decodes real bundled bytes without an autoplay gesture.
+ const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000);
+ report.bundledJoeNames=[];
+ for(const name of ['Mum','Dad']){
+  update('Checking bundled Joe recording: '+name);
+  const url=window.SCENIC_NAME_AUDIO?.[name.toLowerCase()];
+  if(!url)throw Error('Missing bundled Joe name: '+name);
+  const decoded=await decoder.decodeAudioData(await recordingBytes(url));
+  speechBounds(decoded.getChannelData(0),decoded.sampleRate);
+  report.bundledJoeNames.push({name,decoded:true,duration:decoded.duration});
+ }
  const engine=new NativeSpeechEngine(),store=indexedNameStore();let generated=0;
  const names=new NameAudio({store,offline:async text=>{generated++;const a=await engine.generate(text+'.','bm_george');return{...a,samples:trimmedSpeech(a.samples,a.sampleRate)};}});
  for(const text of ['Vespera','Zoravella']){

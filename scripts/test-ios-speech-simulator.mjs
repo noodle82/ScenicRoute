@@ -33,5 +33,5 @@ const runtimeLog=spawnSync('xcrun',['simctl','spawn',simulator.udid,'log','show'
 if(report&&report.finished!==true){report.pass=false;report.error='Simulator stopped before diagnostic completion at '+report.stage;}
 if(!report)report={pass:false,error:'The running app did not produce a native speech report. Verify that SceneDelegate starts ScenicViewController.'};
 report.simulator=simulator.name;report.physicalIPadVerified=false;fs.writeFileSync(out+'/speech-report.json',JSON.stringify(report,null,2));
-if(!report.pass||!report.registered||report.clips?.length!==2||report.clips.some(c=>c.ready!==true))throw Error('Native speech integration failed: '+(report.error||'incomplete audio')+'. See speech-report.json; no TestFlight upload should proceed.');
+if(!report.pass||!report.registered||report.bundledJoeNames?.length!==2||report.bundledJoeNames.some(c=>c.decoded!==true)||report.clips?.length!==2||report.clips.some(c=>c.ready!==true))throw Error('Native speech integration failed: '+(report.error||'incomplete audio')+'. See speech-report.json; no TestFlight upload should proceed.');
 console.log('PASS running iOS app: both native bridges registered; two new names generated, saved and read back. '+JSON.stringify(report));
