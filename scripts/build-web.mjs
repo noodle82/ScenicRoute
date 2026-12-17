@@ -23,10 +23,25 @@ change('async function checkMicrophoneAccess(){','async function checkMicrophone
 change('if(!speechPrimed&&speech&&window.SpeechSynthesisUtterance)','if(false&&!speechPrimed&&speech&&window.SpeechSynthesisUtterance)');
 change('function startShow() {','async function startShow() {\n if(window.ScenicNative?.present&&requestVoice&&!run){unlockHost();try{const p=await ScenicNative.permissions();if(!p.microphone||!p.speech||!p.onDevice){$("startError").textContent="Allow microphone and offline speech recognition, or turn voice controls off in Advanced settings.";return;}}catch(e){$("startError").textContent=e.message;return;}}');
 change('if("serviceWorker" in navigator&&location.protocol!=="file:")','if(!window.ScenicNative?.present&&"serviceWorker" in navigator&&location.protocol!=="file:")');
-app+='\nwindow.addEventListener("name-audio-ready",()=>showPlayers());\nwindow.addEventListener("name-audio-changed",()=>{if(!run)showPlayers();});\nwindow.addEventListener("scenic-native-interruption",()=>{if(run&&!run.paused)pause();});\n';
+change('function pause() {',`async function pause() {
+ if(!run)return;
+ if(run.paused&&window.ScenicNative?.present){
+  if(run.resuming)return;
+  const pausedRun=run,serial=run.serial;run.resuming=true;
+  try{
+   await ScenicNative.resumeAudio();
+   if(run!==pausedRun||!run.paused||run.serial!==serial)return;
+   unlockHost();
+  }catch(error){if(run===pausedRun)voiceMessage(error.message||'Audio is still unavailable. Tap Play to try again.');return;}
+  finally{pausedRun.resuming=false;}
+ }
+`);
+change('if(a==="pause"){run.panel=null;if(run.paused&&audioEnabled)unlockHost();pause();return;}','if(a==="pause"){run.panel=null;pause();return;}');
+app+='\nwindow.addEventListener("name-audio-ready",()=>showPlayers());\nwindow.addEventListener("name-audio-changed",()=>{if(!run)showPlayers();});\nwindow.addEventListener("scenic-native-interruption",event=>{if(event.detail?.state==="ended")return;if(run&&!run.paused)pause();});\n';
 fs.writeFileSync(path.join(dest,'app.js'),app);
 const narration=path.join(dest,'narration.js');fs.writeFileSync(narration,fs.readFileSync(narration,'utf8').replace('const assets=()=>window.SCENIC_HOST_AUDIO?.assets||{};','const assets=()=>({...window.SCENIC_HOST_AUDIO?.assets,...window.ScenicNames?.assets()});'));
 const index=path.join(dest,'index.html');let html=fs.readFileSync(index,'utf8');
+html=html.replace('width=device-width,initial-scale=1','width=device-width,initial-scale=1,viewport-fit=cover');
 html=html.replace('<script defer src="./app.js?', '<script defer src="./common-name-audio.js"></script><script defer src="./native-adapter.js"></script><script type="module" src="./native-names.js"></script><script defer src="./app.js?');
 html=html.replace('</head>','<link rel="stylesheet" href="./native.css"></head>');
 html=html.replace('<div class="voice-control"><label for="hostVoice">','<div class="voice-control native-device-voice" hidden><label for="hostVoice">');

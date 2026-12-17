@@ -3,5 +3,5 @@
   "appName": "Scenic Route",
   "webDir": "dist",
   "server": {"hostname":"localhost","iosScheme":"capacitor"},
-  "ios": {"backgroundColor":"#faf7ff","contentInset":"automatic","allowsLinkPreview":false}
+  "ios": {"backgroundColor":"#302056","contentInset":"never","allowsLinkPreview":false}
 }

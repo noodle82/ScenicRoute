@@ -1,8 +1,18 @@
 import Capacitor
 import Foundation
 import WebKit
+import UIKit
 
 class ScenicViewController: CAPBridgeViewController {
+    private var gamePlaying = false
+    override var preferredStatusBarStyle: UIStatusBarStyle { gamePlaying ? .lightContent : .darkContent }
+    func setGameAppearance(_ playing: Bool) {
+        gamePlaying = playing
+        let colour = playing ? UIColor(red:48/255.0,green:32/255.0,blue:86/255.0,alpha:1) : UIColor(red:250/255.0,green:247/255.0,blue:255/255.0,alpha:1)
+        view.backgroundColor = colour
+        webView?.backgroundColor = colour
+        setNeedsStatusBarAppearanceUpdate()
+    }
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(ScenicOfflineVoicePlugin())
         bridge?.registerPluginInstance(ScenicDevicePlugin())

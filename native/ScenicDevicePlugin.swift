@@ -12,6 +12,8 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestPermissions", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "resumeAudio", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setGameAppearance", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startListening", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stopListening", returnType: CAPPluginReturnPromise)
     ]
@@ -24,18 +26,27 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
     private var timeout: DispatchWorkItem?
     private var observation: [NSObjectProtocol] = []
     private var listeningID: String?
+    private var audioInterrupted = false
     private var lastTranscripts: [String] = []
     private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-GB"))
 
     public override func load() {
         DispatchQueue.main.async { try? self.playback() }
         observation.append(NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
-            guard let self, let value = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
-                  value == AVAudioSession.InterruptionType.began.rawValue else { return }
-            self.endListening(); self.notifyListeners("interruption", data: ["reason":"audio-interruption"])
+            guard let self, let value = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt else { return }
+            if value == AVAudioSession.InterruptionType.ended.rawValue {
+                self.audioInterrupted = false
+                self.notifyListeners("interruption", data: ["reason":"audio-interruption","state":"ended"])
+                return
+            }
+            guard value == AVAudioSession.InterruptionType.began.rawValue, !self.audioInterrupted else { return }
+            self.audioInterrupted = true
+            // An interrupted session is inactive. Never reactivate it from its interruption handler.
+            self.endListening(restorePlayback: false)
+            self.notifyListeners("interruption", data: ["reason":"audio-interruption","state":"began"])
         })
         observation.append(NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
-            self?.endListening(); self?.notifyListeners("interruption", data: ["reason":"background"])
+            self?.endListening(restorePlayback: false); self?.notifyListeners("interruption", data: ["reason":"background","state":"began"])
         })
         observation.append(NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] _ in
             guard let self else { return }
@@ -47,7 +58,8 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
     }
     deinit { observation.forEach(NotificationCenter.default.removeObserver) }
     private func playback() throws {
-        try audio.setCategory(.playback, mode: .default)
+        // WebKit plays Joe in its own audio session. Native capture must coexist with it.
+        try audio.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try audio.setActive(true)
     }
     private func route() -> [String:Any] {
@@ -57,9 +69,28 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
          "onDeviceRecognition":recognizer?.supportsOnDeviceRecognition ?? false,
          "speechAuthorised":SFSpeechRecognizer.authorizationStatus() == .authorized,
          "microphoneAuthorised":audio.recordPermission == .granted,
-         "listening":listeningID != nil,"ios":UIDevice.current.systemVersion]
+         "listening":listeningID != nil,"interrupted":audioInterrupted,"ios":UIDevice.current.systemVersion]
     }
     @objc func status(_ call: CAPPluginCall) { DispatchQueue.main.async { call.resolve(self.route()) } }
+    @objc func setGameAppearance(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            (self.bridge?.viewController as? ScenicViewController)?.setGameAppearance(call.getBool("playing") ?? false)
+            call.resolve()
+        }
+    }
+    @objc func resumeAudio(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard UIApplication.shared.applicationState == .active else {
+                call.reject("Return to the app before resuming.", "audio-unavailable"); return
+            }
+            do {
+                self.endListening(restorePlayback: false)
+                try self.playback()
+                self.audioInterrupted = false
+                call.resolve(self.route())
+            } catch { call.reject("Audio is still unavailable. End the interruption, then tap Play again.", "audio-unavailable") }
+        }
+    }
     @objc public override func requestPermissions(_ call: CAPPluginCall) {
         SFSpeechRecognizer.requestAuthorization { speech in
             AVAudioSession.sharedInstance().requestRecordPermission { mic in
@@ -70,6 +101,9 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func startListening(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             self.endListening()
+            guard !self.audioInterrupted, UIApplication.shared.applicationState == .active else {
+                call.reject("Audio is interrupted. Tap Play when ready.", "audio-unavailable"); return
+            }
             guard SFSpeechRecognizer.authorizationStatus() == .authorized, self.audio.recordPermission == .granted else {
                 call.reject("Allow microphone and speech recognition in Advanced settings first.","not-allowed"); return
             }
@@ -78,7 +112,7 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
             }
             do {
                 // Deliberately omit HFP. It can make the head unit display a call.
-                try self.audio.setCategory(.playAndRecord, mode:.measurement, options:[.allowBluetoothA2DP,.defaultToSpeaker])
+                try self.audio.setCategory(.playAndRecord, mode:.measurement, options:[.allowBluetoothA2DP,.defaultToSpeaker,.mixWithOthers])
                 try self.audio.setActive(true)
                 guard let mic = self.audio.availableInputs?.first(where: { $0.portType == .builtInMic }) else {
                     throw NSError(domain:"ScenicAudio",code:1,userInfo:[NSLocalizedDescriptionKey:"The phone microphone is unavailable."])
@@ -128,11 +162,13 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
         guard let id=listeningID else { return };endListening()
         notifyListeners("speech",data:["id":id,"error":code,"message":message])
     }
-    private func endListening() {
+    private func endListening(restorePlayback: Bool = true) {
+        let hadCapture = engine != nil || listeningID != nil
         listeningID=nil;settle?.cancel();timeout?.cancel();settle=nil;timeout=nil
         engine?.stop();if tapInstalled { engine?.inputNode.removeTap(onBus:0) };tapInstalled=false
         request?.endAudio();task?.cancel();engine=nil;request=nil;task=nil;lastTranscripts=[]
-        try? playback()
+        // Idle stop calls must not keep switching categories or reactivating audio.
+        if hadCapture && restorePlayback && !audioInterrupted && UIApplication.shared.applicationState == .active { try? playback() }
     }
     @objc func stopListening(_ call:CAPPluginCall) { DispatchQueue.main.async { self.endListening();call.resolve() } }
 

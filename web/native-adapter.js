@@ -20,12 +20,14 @@ window.ScenicNative=(()=>{
   stop(){this.abort();}
  }
  window.SpeechRecognition=Recognition;
- device.addListener('interruption',()=>window.dispatchEvent(new Event('scenic-native-interruption')));
- return {present:true,device,async permissions(){return device.requestPermissions();},async status(){return device.status();}};
+ device.addListener('interruption',event=>window.dispatchEvent(new CustomEvent('scenic-native-interruption',{detail:event})));
+ return {present:true,device,async permissions(){return device.requestPermissions();},async status(){return device.status();},async resumeAudio(){await stop;return device.resumeAudio();}};
 })();
 window.ScenicNamesReady=new Promise(resolve=>window.addEventListener('name-audio-ready',resolve,{once:true}));
 window.addEventListener('DOMContentLoaded',()=>{
  const native=window.ScenicNative;
+ const appearance=()=>native.device?.setGameAppearance?.({playing:document.body.classList.contains('playing')}).catch(()=>{});
+ new MutationObserver(appearance).observe(document.body,{attributes:true,attributeFilter:['class']});appearance();
  document.getElementById('nativeRoute')?.addEventListener('click',async()=>{
   const out=document.getElementById('nativeRouteStatus');
   try{out.textContent=JSON.stringify(await native.status());}catch(e){out.textContent=e.message;}

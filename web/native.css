@@ -1,3 +1,9 @@
 .name-audio-state{position:absolute;right:12px;top:8px;font-size:12px;line-height:18px;width:18px;height:18px;border-radius:50%;background:#ffffffd9;color:#23855e;text-align:center;pointer-events:none}.native-settings h3{font-size:18px;margin:12px 0}.native-settings{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}.native-settings input{display:block;width:100%;max-width:100%;font-size:16px}.native-settings label{display:block;margin:12px 0}.native-settings details{margin-top:12px}#nativeRouteStatus{overflow-wrap:anywhere;font-size:11px}.playing{padding-bottom:env(safe-area-inset-bottom)}
 
 .native-device-voice{display:none!important}
+/* Paint behind the iPhone's safe areas; inset content instead of the purple surface. */
+html:has(body.playing),body.playing{background:#302056}
+body:not(.playing){padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+body.playing{padding:0}
+.playing #stage{width:100%;max-width:none;margin:0;padding:0;height:100vh;height:100dvh}
+.playing .screen{border-radius:0;padding:calc(env(safe-area-inset-top) + 12px) max(14px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(14px,env(safe-area-inset-left));background:#302056}

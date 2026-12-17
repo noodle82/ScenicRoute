@@ -8,6 +8,12 @@ function update(stage){report.stage=stage;document.getElementById('progress').te
 try{
  report.registered=!!window.Capacitor?.Plugins?.ScenicOfflineVoice&&!!window.Capacitor?.Plugins?.ScenicDevice;
  if(!report.registered)throw Error('The installed app has not registered both native plugins.');
+ update('Checking native audio recovery');
+ await window.Capacitor.Plugins.ScenicDevice.resumeAudio();
+ await window.Capacitor.Plugins.ScenicDevice.stopListening();
+ const route=await window.Capacitor.Plugins.ScenicDevice.status();
+ if(route.interrupted||route.category!=='AVAudioSessionCategoryPlayback')throw Error('Native audio did not return to playback.');
+ report.nativeAudioRecovery=true;
  // Exercise the same local media loader as Meet the players inside WKWebView.
  // OfflineAudioContext decodes real bundled bytes without an autoplay gesture.
  const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000);
