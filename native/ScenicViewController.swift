@@ -20,6 +20,7 @@ class ScenicViewController: CAPBridgeViewController {
 
     #if DEBUG
     private var speechProbeStarted = false
+    private var speechProbeActivated = false
     private var speechProbeTimer: Timer?
     private var speechProbeReceiver: SpeechProbeReceiver?
     private var lastSpeechProbe: [String: Any] = ["stage": "native-controller-started", "finished": false, "pass": false]
@@ -57,6 +58,19 @@ class ScenicViewController: CAPBridgeViewController {
         lastSpeechProbe["nativePluginRegistered"] = nativeRegistered
         lastSpeechProbe["diagnosticURL"] = diagnosticURL
         writeSpeechProbe()
+        if report["stage"] as? String == "awaiting-playback-activation", !speechProbeActivated {
+            speechProbeActivated = true
+            // Public WKWebView evaluation activates the diagnostic's context in
+            // the same interaction scope used by the game's Start action.
+            webView?.evaluateJavaScript("window.__scenicActivateAudioProbe();") { [weak self] _, error in
+                guard let self, let error else { return }
+                self.lastSpeechProbe["error"] = "Could not activate playback probe: " + error.localizedDescription
+                self.lastSpeechProbe["finished"] = true
+                self.lastSpeechProbe["pass"] = false
+                self.writeSpeechProbe()
+                self.speechProbeTimer?.invalidate()
+            }
+        }
         if report["finished"] as? Bool == true { speechProbeTimer?.invalidate() }
     }
     private func writeSpeechProbe() {

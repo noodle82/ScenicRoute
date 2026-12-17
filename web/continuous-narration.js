@@ -15,11 +15,11 @@ export async function recordingBytes(url,{fetchClip=value=>fetch(value),baseURL=
  return bytes;
 }
 export function continuousNarration(base,{contextFactory=()=>new (window.AudioContext||window.webkitAudioContext)(),fetchClip=url=>fetch(url),baseURL=globalThis.location?.href}={}){
- let context,serial=0,sources=[],finishPending;
+ let context,serial=0,sources=[],finishPending,lastFailure=null;
  const cache=new Map();
  const ensure=()=>context??=contextFactory();
  const arm=()=>{ensure();if(context.state!=='running')context.resume().catch(()=>{});};
- const failure=error=>{if(typeof globalThis.CustomEvent==='function')globalThis.dispatchEvent?.(new CustomEvent('scenic-audio-failure',{detail:{message:error.message}}));};
+ const failure=error=>{lastFailure={message:error.message,name:error.name,contextState:context?.state??'not-created',contextTime:context?.currentTime??null};if(typeof globalThis.CustomEvent==='function')globalThis.dispatchEvent?.(new CustomEvent('scenic-audio-failure',{detail:lastFailure}));};
  const bounded=(promise,ms,label)=>new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error(label)),ms);Promise.resolve(promise).then(value=>{clearTimeout(timeout);resolve(value);},error=>{clearTimeout(timeout);reject(error);});});
  async function decode(url){
   if(cache.has(url)){const value=cache.get(url);cache.delete(url);cache.set(url,value);return value;}
@@ -42,7 +42,7 @@ export function continuousNarration(base,{contextFactory=()=>new (window.AudioCo
  function cancel(){serial++;base.cancel();for(const source of sources){try{source.stop();}catch{}}sources=[];finishPending?.(false);finishPending=null;}
  async function preload(texts){ensure();for(const text of texts)for(const part of base.parts(text)){if(!part.url)throw Error('Name audio is not ready: '+text);await decode(part.url);}}
  async function speak(text){
-  cancel();const current=serial;const parts=base.parts(text);if(!parts.length)return true;
+  cancel();lastFailure=null;const current=serial;const parts=base.parts(text);if(!parts.length)return true;
   // No live speech generation and no phone voice. Preparation must finish first.
   if(parts.some(p=>!p.url)){failure(Error('Missing Joe recording: '+parts.filter(p=>!p.url).map(p=>p.text).join(' / ')));return false;}
   let buffers;try{buffers=await Promise.all(parts.map(p=>decode(p.url)));if(current!==serial)return false;if(context.state!=='running')await bounded(context.resume(),3000,'Audio could not resume.');}catch(error){if(current===serial)failure(error);return false;}
@@ -55,5 +55,5 @@ export function continuousNarration(base,{contextFactory=()=>new (window.AudioCo
    }catch(error){finish(false,error);}
   });
  }
- return {...base,arm,cancel,speak,preload};
+ return {...base,arm,cancel,speak,preload,getFailure:()=>lastFailure};
 }

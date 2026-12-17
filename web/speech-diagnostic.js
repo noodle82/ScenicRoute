@@ -3,6 +3,7 @@ import {NativeSpeechEngine} from './native-speech.js';
 import {trimmedSpeech} from './audio-trim.js';
 import {recordingBytes,continuousNarration} from './continuous-narration.js';
 import {recordedParts} from './recorded-parts.js';
+import {activatePlaybackProbe} from './audio-probe-activation.js';
 import {speechBounds} from './audio-trim.js';
 const report=window.__scenicSpeechProbe={stage:'starting',finished:false,pass:false,clips:[]};
 function update(stage){report.stage=stage;document.getElementById('progress').textContent=stage;window.webkit?.messageHandlers?.scenicSpeechProbe?.postMessage(JSON.stringify(report));}
@@ -48,17 +49,25 @@ try{
  if(generated!==2)throw Error('The native diagnostic did not generate two fresh names.');
  update('Playing Joe scoring and the next question');
  const original=window.ScenicNarration,catalogue={...window.SCENIC_HOST_AUDIO.assets,...window.SCENIC_NAME_AUDIO,...names.assets(),...window.SCENIC_ENGAGEMENT_AUDIO};
- const context=new (window.AudioContext||window.webkitAudioContext)();
+ report.audioContextStates=[];
+ const context=await activatePlaybackProbe({
+  createContext:()=>new (window.AudioContext||window.webkitAudioContext)(),
+  notify:()=>update('awaiting-playback-activation'),
+  onState:context=>report.audioContextStates.push({state:context.state,time:context.currentTime})
+ });
+ report.nativePlaybackActivation=true;
+ update('Playing Joe scoring and the next question');
  const narrator=continuousNarration({...original,parts:text=>recordedParts(text,catalogue,original.normal,original.parts)},{contextFactory:()=>context});
  report.playbackChecks={};
  for(const [key,text] of [['score','Well done, Mum. One point to Mum.'],['savedName','Well done, Vespera. One point to Vespera.'],['answer','The answer is a hen.']]){
-  if(!await narrator.speak(text))throw Error('Native scoring audio stopped at '+key);
+  report.playbackStage=key;report.playbackParts=recordedParts(text,catalogue,original.normal,original.parts);
+  if(!await narrator.speak(text)){report.audioFailure=narrator.getFailure();throw Error('Native scoring audio stopped at '+key+': '+(report.audioFailure?.message||'canceled without an audio error')+'; context='+context.state+', time='+context.currentTime);}
   report.playbackChecks[key]=true;
  }
  update('Checking audio cancellation and restart');
  const interrupted=narrator.speak('Have you got it?');setTimeout(()=>narrator.cancel(),150);
  if(await interrupted!==false)throw Error('Canceled host audio reported success.');
- if(!await narrator.speak('Any guesses?'))throw Error('Host audio did not recover after cancellation.');
+ if(!await narrator.speak('Any guesses?')){report.audioFailure=narrator.getFailure();throw Error('Host audio did not recover after cancellation: '+(report.audioFailure?.message||'canceled'));}
  report.playbackChecks.cancelAndRestart=true;await context.close();
  report.nativeGenerationCalls=generated;report.pass=true;report.finished=true;update('passed');
 }catch(error){report.error=error.message;report.finished=true;update('failed');}
