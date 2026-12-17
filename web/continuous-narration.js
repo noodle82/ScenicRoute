@@ -23,11 +23,11 @@ export async function recordingBytes(url,{fetchClip=value=>fetch(value),baseURL=
  if(!bytes.byteLength)throw Error('Name or host recording is empty: '+url);
  return bytes;
 }
-export function continuousNarration(base,{contextFactory=()=>new (window.AudioContext||window.webkitAudioContext)(),fetchClip=url=>fetch(url),baseURL=globalThis.location?.href}={}){
+export function continuousNarration(base,{contextFactory=()=>new (window.AudioContext||window.webkitAudioContext)(),fetchClip=url=>fetch(url),baseURL=globalThis.location?.href,nativeOutput=null}={}){
  let context,serial=0,sources=[],finishPending,lastFailure=null;
  const cache=new Map();
  const ensure=()=>context??=contextFactory();
- const arm=()=>{ensure();if(context.state!=='running')context.resume().catch(()=>{});};
+ const arm=()=>{ensure();if(!nativeOutput&&context.state!=='running')context.resume().catch(()=>{});};
  const failure=error=>{lastFailure={message:error.message,name:error.name,contextState:context?.state??'not-created',contextTime:context?.currentTime??null};if(typeof globalThis.CustomEvent==='function')globalThis.dispatchEvent?.(new CustomEvent('scenic-audio-failure',{detail:lastFailure}));};
  const bounded=(promise,ms,label)=>new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error(label)),ms);Promise.resolve(promise).then(value=>{clearTimeout(timeout);resolve(value);},error=>{clearTimeout(timeout);reject(error);});});
  async function decode(url){
@@ -54,8 +54,15 @@ export function continuousNarration(base,{contextFactory=()=>new (window.AudioCo
   cancel();lastFailure=null;const current=serial;const parts=base.parts(text);if(!parts.length)return true;
   // No live speech generation and no phone voice. Preparation must finish first.
   if(parts.some(p=>!p.url)){failure(Error('Missing Joe recording: '+parts.filter(p=>!p.url).map(p=>p.text).join(' / ')));return false;}
-  let buffers;try{buffers=await Promise.all(parts.map(p=>decode(p.url)));if(current!==serial)return false;if(context.state!=='running')await bounded(context.resume(),3000,'Audio could not resume.');}catch(error){if(current===serial)failure(error);return false;}
+  let buffers;try{buffers=await Promise.all(parts.map(p=>decode(p.url)));if(current!==serial)return false;if(!nativeOutput&&context.state!=='running')await bounded(context.resume(),3000,'Audio could not resume.');}catch(error){if(current===serial)failure(error);return false;}
   if(current!==serial)return false;
+  if(nativeOutput){
+   try{const playback=nativeOutput.playBuffers('speech',buffers);finishPending=()=>playback.stop().catch(()=>{});
+    await playback.started;const result=await playback.done;if(current!==serial)return false;
+    if(result.error)failure(result.error);return result.completed;
+   }catch(error){if(current===serial)failure(error);return false;}
+   finally{if(current===serial)finishPending=null;}
+  }
   return new Promise(resolve=>{let done=false,guard;const scheduled=[];
    const finish=(ok,error)=>{if(done)return;done=true;clearTimeout(guard);for(const source of scheduled){source.onended=null;try{source.stop();source.disconnect();}catch{}}if(current===serial){sources=[];finishPending=null;if(error)failure(error);}resolve(ok);};
    finishPending=()=>finish(false);

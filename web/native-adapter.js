@@ -21,8 +21,8 @@ window.ScenicNative=(()=>{
  }
  window.SpeechRecognition=Recognition;
  device.addListener('interruption',event=>window.dispatchEvent(new CustomEvent('scenic-native-interruption',{detail:event})));
- // Stopping capture already restores playback in native code. Reactivating the
- // native session before every sentence can interrupt WebKit's active output.
+ // Stopping capture restores playback in native code. Wait for that handover
+ // before requesting the next native sentence; explicit Play can retry activation.
  const preparePlayback=async()=>{await stop;};
  const resumeAudio=async()=>{await stop;return device.resumeAudio();};
  return {present:true,device,async permissions(){return device.requestPermissions();},async status(){return device.status();},resumeAudio,preparePlayback};
@@ -34,7 +34,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  new MutationObserver(appearance).observe(document.body,{attributes:true,attributeFilter:['class']});appearance();
  document.getElementById('nativeRoute')?.addEventListener('click',async()=>{
   const out=document.getElementById('nativeRouteStatus');
-  try{out.textContent=JSON.stringify(await native.status());}catch(e){out.textContent=e.message;}
+  try{out.textContent=JSON.stringify({route:await native.status(),audio:window.ScenicNativeAudio?.trace()});}catch(e){out.textContent=e.message;}
  });
  document.getElementById('retryNames')?.addEventListener('click',async()=>{
   await window.ScenicNamesReady;await ScenicNames.prepareAll(ScenicNames.currentPlayers||[],{retry:true});

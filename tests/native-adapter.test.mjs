@@ -34,3 +34,14 @@ test('normal Joe sentences wait for capture cleanup without reactivating native 
  await context.ScenicNative.preparePlayback();await context.ScenicNative.preparePlayback();assert.equal(activations,0);
  await context.ScenicNative.resumeAudio();assert.equal(activations,1);
 });
+
+test('late recognition results from a canceled winner prompt cannot score the next question',async()=>{
+ let finishStart;const calls=[];const {context,listeners}=adapter({startListening:({id})=>{calls.push(id);return new Promise(r=>finishStart=r);},stopListening:async()=>{}});
+ const old=new context.SpeechRecognition();let staleResults=0,oldReady=0;old.onresult=()=>staleResults++;old.onstart=()=>oldReady++;
+ const pending=old.start();await new Promise(r=>setImmediate(r));old.abort();finishStart();await pending;
+ listeners.speech({id:old.id,alternatives:['Mum']});assert.equal(staleResults,0);assert.equal(oldReady,0);
+ const current=new context.SpeechRecognition();let scores=0;current.onresult=()=>scores++;const next=current.start();await new Promise(r=>setImmediate(r));finishStart();await next;
+ listeners.speech({id:old.id,alternatives:['Mum']});assert.equal(scores,0);
+ listeners.speech({id:current.id,alternatives:['Dad']});assert.equal(scores,1);
+ listeners.speech({id:current.id,alternatives:['Dad']});assert.equal(scores,1,'Repeated native callbacks must award once');
+});

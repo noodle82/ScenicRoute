@@ -6,7 +6,7 @@ import UIKit
 
 /// First TestFlight audio-route prototype. Physical car validation remains required.
 @objc(ScenicDevicePlugin)
-public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
+public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegate {
     public let identifier = "ScenicDevicePlugin"
     public let jsName = "ScenicDevice"
     public let pluginMethods: [CAPPluginMethod] = [
@@ -15,7 +15,10 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "resumeAudio", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setGameAppearance", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startListening", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "stopListening", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "stopListening", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "playAudio", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stopAudio", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "inspectAudio", returnType: CAPPluginReturnPromise)
     ]
     private let audio = AVAudioSession.sharedInstance()
     private var engine: AVAudioEngine?
@@ -27,6 +30,8 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
     private var observation: [NSObjectProtocol] = []
     private var listeningID: String?
     private var audioInterrupted = false
+    private var playbackReady = false
+    private var players: [String: ScenicAudioPlayback] = [:]
     private var lastTranscripts: [String] = []
     private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-GB"))
 
@@ -41,11 +46,15 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
             }
             guard value == AVAudioSession.InterruptionType.began.rawValue, !self.audioInterrupted else { return }
             self.audioInterrupted = true
+            self.playbackReady = false
+            self.stopAllAudio(reason: "interrupted")
             // An interrupted session is inactive. Never reactivate it from its interruption handler.
             self.endListening(restorePlayback: false)
             self.notifyListeners("interruption", data: ["reason":"audio-interruption","state":"began"])
         })
         observation.append(NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.playbackReady = false
+            self?.stopAllAudio(reason: "background")
             self?.endListening(restorePlayback: false); self?.notifyListeners("interruption", data: ["reason":"background","state":"began"])
         })
         observation.append(NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] _ in
@@ -58,11 +67,11 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
     }
     deinit { observation.forEach(NotificationCenter.default.removeObserver) }
     private func playback() throws {
-        // WebKit plays Joe in its own audio session. Native capture must coexist with it.
+        // Capture and all live playback share this session; WebKit only decodes PCM.
         if audio.category != .playback || audio.mode != .default || !audio.categoryOptions.contains(.mixWithOthers) {
             try audio.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         }
-        try audio.setActive(true)
+        if !playbackReady { try audio.setActive(true); playbackReady = true }
     }
     private func route() -> [String:Any] {
         ["inputs":audio.currentRoute.inputs.map { ["type":$0.portType.rawValue,"name":$0.portName] },
@@ -71,7 +80,8 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
          "onDeviceRecognition":recognizer?.supportsOnDeviceRecognition ?? false,
          "speechAuthorised":SFSpeechRecognizer.authorizationStatus() == .authorized,
          "microphoneAuthorised":audio.recordPermission == .granted,
-         "listening":listeningID != nil,"interrupted":audioInterrupted,"ios":UIDevice.current.systemVersion]
+         "listening":listeningID != nil,"interrupted":audioInterrupted,"ios":UIDevice.current.systemVersion,
+         "audioBackend":"native-avplayer","activeAudioChannels":Array(players.keys).sorted()]
     }
     @objc func status(_ call: CAPPluginCall) { DispatchQueue.main.async { call.resolve(self.route()) } }
     @objc func setGameAppearance(_ call: CAPPluginCall) {
@@ -114,7 +124,10 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
             }
             do {
                 // Deliberately omit HFP. It can make the head unit display a call.
-                try self.audio.setCategory(.playAndRecord, mode:.measurement, options:[.allowBluetoothA2DP,.defaultToSpeaker,.mixWithOthers])
+                self.stopAudioChannel("speech", reason: "listening")
+                self.stopAudioChannel("clue", reason: "listening")
+                self.playbackReady = false
+                try self.audio.setCategory(.playAndRecord, mode:.default, options:[.allowBluetoothA2DP,.defaultToSpeaker,.mixWithOthers])
                 try self.audio.setActive(true)
                 guard let mic = self.audio.availableInputs?.first(where: { $0.portType == .builtInMic }) else {
                     throw NSError(domain:"ScenicAudio",code:1,userInfo:[NSLocalizedDescriptionKey:"The phone microphone is unavailable."])
@@ -174,4 +187,95 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
     }
     @objc func stopListening(_ call:CAPPluginCall) { DispatchQueue.main.async { self.endListening();call.resolve() } }
 
+    // Every live sound uses AVAudioPlayer in this process, alongside the capture
+    // engine. WebKit is used only to decode/process PCM, never for live output.
+    private func audioPlayer(for call: CAPPluginCall) throws -> AVAudioPlayer {
+        if let encoded = call.getString("wavBase64") {
+            guard encoded.count < 17000000, let data = Data(base64Encoded: encoded), data.count > 44, data.count < 12582912 else {
+                throw NSError(domain:"ScenicAudio",code:10,userInfo:[NSLocalizedDescriptionKey:"Invalid prepared audio."])
+            }
+            return try AVAudioPlayer(data:data)
+        }
+        guard var path = call.getString("path"), let base = Bundle.main.resourceURL?.appendingPathComponent("public", isDirectory:true) else {
+            throw NSError(domain:"ScenicAudio",code:11,userInfo:[NSLocalizedDescriptionKey:"Missing bundled recording."])
+        }
+        if path.hasPrefix("./") { path.removeFirst(2) }
+        guard !path.hasPrefix("/"), !path.contains(":"), !path.split(separator:"/").contains(".."), path.count < 300 else {
+            throw NSError(domain:"ScenicAudio",code:12,userInfo:[NSLocalizedDescriptionKey:"Only bundled audio can play."])
+        }
+        let file = base.appendingPathComponent(path).standardizedFileURL
+        guard file.path.hasPrefix(base.standardizedFileURL.path + "/") else {
+            throw NSError(domain:"ScenicAudio",code:13,userInfo:[NSLocalizedDescriptionKey:"Invalid recording path."])
+        }
+        return try AVAudioPlayer(contentsOf:file)
+    }
+    @objc func inspectAudio(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            do { let player = try self.audioPlayer(for:call);call.resolve(["duration":player.duration,"channels":player.numberOfChannels,"sampleRate":player.format.sampleRate,"backend":"native-avplayer"]) }
+            catch { call.reject(error.localizedDescription,"audio-decode") }
+        }
+    }
+    @objc func playAudio(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let id = call.getString("id"), let channel = call.getString("channel"), ["speech","clue","music","cue"].contains(channel) else {
+                call.reject("Invalid audio request.","audio-request");return
+            }
+            guard UIApplication.shared.applicationState == .active, !self.audioInterrupted else {
+                call.reject("Audio is interrupted. Tap Play when ready.","audio-unavailable");return
+            }
+            do {
+                if channel == "speech" { self.endListening() }
+                if self.listeningID == nil { try self.playback() }
+                self.stopAudioChannel(channel,reason:"replaced")
+                let player = try self.audioPlayer(for:call)
+                var offset = max(0,call.getDouble("offset") ?? 0)
+                if let deadline = call.getDouble("deadlineMs") { offset = max(0,player.duration - (deadline / 1000 - Date().timeIntervalSince1970)) }
+                guard offset < player.duration else { call.resolve(["duration":player.duration,"completed":true]);self.notifyListeners("audio",data:["id":id,"channel":channel,"type":"ended"]);return }
+                player.currentTime = offset
+                player.volume = Float(max(0,min(1,call.getDouble("volume") ?? 1)))
+                player.delegate = self
+                let entry = ScenicAudioPlayback(id:id,player:player)
+                self.players[channel] = entry
+                guard player.prepareToPlay(), player.play() else { throw NSError(domain:"ScenicAudio",code:14,userInfo:[NSLocalizedDescriptionKey:"Native audio output could not start."]) }
+                let timeout = DispatchWorkItem { [weak self] in
+                    guard let self, self.players[channel]?.id == id else { return }
+                    self.stopAudioChannel(channel,reason:"playback-timeout",eventType:"error")
+                }
+                entry.timeout = timeout
+                DispatchQueue.main.asyncAfter(deadline:.now()+max(3,player.duration-offset+3),execute:timeout)
+                call.resolve(["duration":player.duration,"offset":offset,"backend":"native-avplayer"])
+            } catch { self.stopAudioChannel(channel,reason:"start-failed");call.reject(error.localizedDescription,"audio-playback") }
+        }
+    }
+    @objc func stopAudio(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            if let channel = call.getString("channel") {
+                if let id = call.getString("id"), self.players[channel]?.id != id { call.resolve();return }
+                self.stopAudioChannel(channel,reason:"canceled")
+            } else { self.stopAllAudio(reason:"canceled") }
+            call.resolve()
+        }
+    }
+    private func stopAudioChannel(_ channel:String,reason:String,eventType:String = "stopped") {
+        guard let entry = players.removeValue(forKey:channel) else { return }
+        entry.timeout?.cancel();entry.player.delegate=nil;entry.player.stop()
+        notifyListeners("audio",data:["id":entry.id,"channel":channel,"type":eventType,"message":reason])
+    }
+    private func stopAllAudio(reason:String) { for channel in Array(players.keys) { stopAudioChannel(channel,reason:reason) } }
+    public func audioPlayerDidFinishPlaying(_ player:AVAudioPlayer,successfully flag:Bool) {
+        guard let channel = players.first(where: { $0.value.player === player })?.key else { return }
+        stopAudioChannel(channel,reason:flag ? "completed" : "playback-failed",eventType:flag ? "ended" : "error")
+    }
+    public func audioPlayerDecodeErrorDidOccur(_ player:AVAudioPlayer,error:Error?) {
+        guard let channel = players.first(where: { $0.value.player === player })?.key else { return }
+        stopAudioChannel(channel,reason:error?.localizedDescription ?? "Audio decoding failed.",eventType:"error")
+    }
+
+}
+
+private final class ScenicAudioPlayback {
+    let id:String
+    let player:AVAudioPlayer
+    var timeout:DispatchWorkItem?
+    init(id:String,player:AVAudioPlayer) { self.id=id;self.player=player }
 }

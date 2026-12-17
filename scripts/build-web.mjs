@@ -13,8 +13,12 @@ let app=fs.readFileSync(path.join(dest,'app.js'),'utf8').replace(/\r\n/g,'\n');
 function change(from,to){if(!app.includes(from))throw Error('Scenic Route changed: missing patch '+from.slice(0,65));app=app.replace(from,to);}
 change('function speakLine(text,voice) {','function speakLine(text,voice) {\n return Promise.resolve(false); // Installed app never uses the phone voice.');
 change('audioContext ||= new Ctx();','audioContext ||= window.ScenicAudioContext?ScenicAudioContext():new Ctx();');
+change('function unlockAudio() {','function unlockAudio() {\n if(window.ScenicNative?.present){if(window.ScenicNativeAudio){audioContext=ScenicAudioContext();ScenicSoundtrack.preload().catch(()=>{});}return;}');
+change('function unlockHost() {','function unlockHost() {\n if(window.ScenicNative?.present&&!window.ScenicNativeAudio)return;');
+change('function playSound(name,force=false) {','function playSound(name,force=false) {\n if(window.ScenicNativeAudio){if(!audioEnabled&&!force)return 0;return name==="beep"?ScenicSoundtrack.signal():name==="theme"?ScenicSoundtrack.theme():name==="timeUp"?ScenicSoundtrack.ending():ScenicSoundtrack.signal();}');
 change('const token=speechToken;\n const fallback=',`const token=speechToken;
  if(window.ScenicNative?.present){
+  await window.ScenicNamesReady;
   stopRecognition();
   try{await ScenicNative.preparePlayback();}catch{return false;}
   if(token!==speechToken)return false;
@@ -44,7 +48,7 @@ change("const serial=transition('prepare');run.nameAudioError='';","const serial
 change('async function checkMicrophoneAccess(){','async function checkMicrophoneAccess(){\n if(window.ScenicNative?.present){stopRecognition();cancelAudio();try{const p=await ScenicNative.permissions();$("micHint").textContent=p.microphone&&p.speech?(p.onDevice?"Offline voice recognition ready. Test a name before setting off.":"Offline speech recognition is unavailable on this iPhone."):"Allow both microphone and speech recognition in iPhone Settings.";}catch(e){$("micHint").textContent=e.message;}return;}');
 // Do not prime or invoke Apple's synthetic voice in the installed app.
 change('if(!speechPrimed&&speech&&window.SpeechSynthesisUtterance)','if(false&&!speechPrimed&&speech&&window.SpeechSynthesisUtterance)');
-change('function startShow() {','async function startShow() {\n if(window.ScenicNative?.present&&requestVoice&&!run){unlockHost();try{const p=await ScenicNative.permissions();if(!p.microphone||!p.speech||!p.onDevice){$("startError").textContent="Allow microphone and offline speech recognition, or turn voice controls off in Advanced settings.";return;}}catch(e){$("startError").textContent=e.message;return;}}');
+change('function startShow() {','async function startShow() {\n if(window.ScenicNative?.present)await window.ScenicNamesReady;\n if(window.ScenicNative?.present&&requestVoice&&!run){unlockHost();try{const p=await ScenicNative.permissions();if(!p.microphone||!p.speech||!p.onDevice){$("startError").textContent="Allow microphone and offline speech recognition, or turn voice controls off in Advanced settings.";return;}}catch(e){$("startError").textContent=e.message;return;}}');
 change('if("serviceWorker" in navigator&&location.protocol!=="file:")','if(!window.ScenicNative?.present&&"serviceWorker" in navigator&&location.protocol!=="file:")');
 change('function pause() {',`async function pause() {
  if(!run)return;

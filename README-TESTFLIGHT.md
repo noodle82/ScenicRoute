@@ -18,7 +18,7 @@ Upload the supplied source files to the **ScenicRoute repository root**. The roo
 
 The build fetches the existing `scenicroute` game assets from `noodle82/Bluffle` at commit `9c714986541d06fa5514507b39b296fde9afafa2`. Existing audio never needs uploading again. A later website change does not alter this app build unless the pinned source commit is deliberately updated.
 
-The source upload contains fewer than 100 files. Do not upload `dist`, `ios`, `node_modules`, locally expanded model parts or extracted name MP3s. The source archive and CI build recreate those. No existing game audio folders need reuploading.
+The source upload contains fewer than 200 files. Do not upload `dist`, `ios`, `node_modules`, locally expanded model parts or extracted name MP3s. The source archive and CI build recreate those. No existing game audio folders need reuploading.
 
 ## First build: no signing required
 
@@ -45,9 +45,17 @@ Sources: [Codemagic signing](https://docs.codemagic.io/yaml-code-signing/signing
 
 ## What the native CI check verifies
 
-The simulator must generate two fresh names through the native ONNX bridge, save and restore them, decode all bundled audio, and render scoring, saved-name and answer sequences through WebKit's OfflineAudioContext. Live playback and offline rendering share the recording lookup, decoding, volume matching and buffer scheduling code. Cancellation must produce non-silent samples before stopping and silence afterwards, followed by a successful new render.
+The simulator must generate two fresh names through the native ONNX bridge, save and restore them, decode all bundled audio, and render scoring, saved-name and answer sequences through WebKit's OfflineAudioContext. Native playback and offline rendering share recording lookup, decoding, trimming and volume matching; native playback joins the resulting buffers into one WAV. Cancellation must produce non-silent samples before stopping and silence afterwards, followed by a successful new render.
 
 The report explicitly records `validationMode: offline-webkit-render` and `livePlaybackVerified: false`. It does not require a host sound card, install BlackHole, or claim that an offline render proves live speaker/microphone playback. A decoding, generation, saving, rendering or cancellation failure still blocks signing and upload.
+
+## Installed iOS audio output
+
+All live audio now uses AVAudioPlayer in ScenicDevicePlugin: Joe and generated-name fragments are joined into one PCM WAV, while clues play from the app bundle. Music and the stronger 480 ms ready beep use separate native channels. The beep starts only after the microphone engine has started, using the default audio-session mode rather than measurement mode.
+
+WebKit only decodes and processes PCM through OfflineAudioContext. Game narration advances on native playback-completion events, with request IDs fencing late events after Pause, Repeat or Skip. A native start/decode/timeout failure is reported to the game instead of leaving a pending narration forever.
+
+The simulator check also asks AVAudioPlayer to decode the exact rendered score, saved-name and answer WAVs. This proves native format compatibility without requiring a host audio output device. It does not prove audible playback or the physical microphone-to-speaker handover.
 
 ## Physical-device release gate
 

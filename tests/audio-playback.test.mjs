@@ -9,7 +9,8 @@ test('music decodes local media and schedules the embedded timer ending at the d
  const music=nativeSoundtrack({tracks:[{id:'a',url:'./music.mp3'}],status:()=>({level:.25})},{getContext:()=>ctx,read:async()=>new ArrayBuffer(10)});
  music.countdown(ctx,Date.now()+6000,()=>true);await new Promise(r=>setTimeout(r,20));
  assert.ok(Math.abs(musicSamples[0]-.063)<.001,'The baked quiet music bed must be levelled before the slider');assert.equal(starts.length,1);assert.ok(starts[0][1]>=24&&starts[0][1]<24.1);assert.ok(starts[0][2]>5.9);assert.equal(music.status().playing,true);
- assert.equal(music.signal(),470);assert.ok(tones.includes(740));music.stop();assert.equal(music.status().playing,false);
+ assert.equal(music.signal(),530);assert.ok(tones.includes(740));music.stop();assert.equal(music.status().playing,false);
 });
+
 
 

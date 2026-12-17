@@ -2,7 +2,8 @@ import {NameAudio,indexedNameStore} from './name-audio.js';
 import {NativeSpeechEngine} from './native-speech.js';
 import {trimmedSpeech} from './audio-trim.js';
 import {continuousNarration} from './continuous-narration.js';
-import {sharedAudioContext} from './audio-context.js';
+import {sharedAudioContext,offlineDecodeContext} from './audio-context.js';
+import {nativeAudioOutput,nativeAudioMediaClass} from './native-audio-output.js';
 import {nativeSoundtrack} from './native-soundtrack.js';
 import {recordedParts} from './recorded-parts.js';
 const engine=new NativeSpeechEngine();
@@ -10,9 +11,12 @@ const names=new NameAudio({store:indexedNameStore(),library:()=>({...globalThis.
  changed:()=>window.dispatchEvent(new Event('name-audio-changed')),
  offline:async name=>{const audio=await engine.generate(name+'.','bm_george');return {...audio,samples:trimmedSpeech(audio.samples,audio.sampleRate)};}});
 window.ScenicNames=names;
-window.ScenicAudioContext=sharedAudioContext;
-window.ScenicSoundtrack=nativeSoundtrack(window.ScenicSoundtrack,{getContext:sharedAudioContext});
+const native=window.ScenicNative?.present?nativeAudioOutput(window.ScenicNative.device):null;
+const getContext=native?offlineDecodeContext:sharedAudioContext;
+if(native){window.ScenicNativeAudio=native;window.Audio=nativeAudioMediaClass(native);}
+window.ScenicAudioContext=getContext;
+window.ScenicSoundtrack=nativeSoundtrack(window.ScenicSoundtrack,{getContext,nativeOutput:native});
 const original=window.ScenicNarration;
 const recorded={...original,parts:text=>recordedParts(text,{...window.SCENIC_HOST_AUDIO?.assets,...names.assets(),...window.SCENIC_ENGAGEMENT_AUDIO},original.normal,original.parts)};
-window.ScenicNarration=continuousNarration(recorded,{contextFactory:sharedAudioContext});
+window.ScenicNarration=continuousNarration(recorded,{contextFactory:getContext,nativeOutput:native});
 window.dispatchEvent(new Event('name-audio-ready'));

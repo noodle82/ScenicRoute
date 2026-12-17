@@ -3,6 +3,7 @@ import {NativeSpeechEngine} from './native-speech.js';
 import {trimmedSpeech} from './audio-trim.js';
 import {recordingBytes,continuousNarration} from './continuous-narration.js';
 import {recordedParts} from './recorded-parts.js';
+import {buffersWavBase64} from './native-audio-output.js';
 import {speechBounds} from './audio-trim.js';
 const report=window.__scenicSpeechProbe={stage:'starting',finished:false,pass:false,clips:[],validationMode:'offline-webkit-render',livePlaybackVerified:false};
 function update(stage){report.stage=stage;document.getElementById('progress').textContent=stage;window.webkit?.messageHandlers?.scenicSpeechProbe?.postMessage(JSON.stringify(report));}
@@ -15,6 +16,8 @@ try{
  const route=await window.Capacitor.Plugins.ScenicDevice.status();
  if(route.interrupted||route.category!=='AVAudioSessionCategoryPlayback')throw Error('Native audio did not return to playback.');
  report.nativeAudioRecovery=true;
+ if(route.audioBackend!=='native-avplayer')throw Error('The app is missing native audio output.');
+ report.nativeAudioBackend=route.audioBackend;report.nativeAudioDecodes=[];
  // Exercise the same local media loader as Meet the players inside WKWebView.
  // OfflineAudioContext decodes real bundled bytes without an autoplay gesture.
  const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000);
@@ -55,6 +58,9 @@ try{
   const rendered=await narrator.render(text);
   if(!rendered){report.audioFailure=narrator.getFailure();throw Error('WebKit scoring render failed at '+key+': '+(report.audioFailure?.message||'canceled'));}
   speechBounds(rendered.getChannelData(0),rendered.sampleRate);
+  const native=await window.Capacitor.Plugins.ScenicDevice.inspectAudio({wavBase64:buffersWavBase64([rendered])});
+  if(native.backend!=='native-avplayer'||native.duration<=0)throw Error('Native audio could not decode '+key);
+  report.nativeAudioDecodes.push({key,duration:native.duration,channels:native.channels});
   report.renderChecks[key]=true;
  }
  update('Checking audio cancellation and restart');
