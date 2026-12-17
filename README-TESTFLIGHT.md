@@ -45,6 +45,14 @@ Sources: [Codemagic signing](https://docs.codemagic.io/yaml-code-signing/signing
 
 ## Physical-device release gate
 
+### Simulator audio output on Codemagic
+
+Both workflows first run `scripts/prepare-simulator-audio.sh`. This installs the official Homebrew `blackhole-2ch` and `switchaudio-osx` packages on the disposable macOS build host, restarts CoreAudio, and selects BlackHole as its output before the simulator starts. These packages are not included in the app. Setup refuses to run outside a Codemagic macOS environment.
+
+The native probe requires an advancing Web Audio clock as well as completed scoring, saved-name, answer and cancellation/restart playback. A context that reports `running` while its time remains zero fails explicitly. Host device inventories and the selected output are saved under `build/speech-diagnostics`. There is no offline-render substitute or silent playback bypass.
+
+Setup references: [BlackHole installation](https://github.com/ExistentialAudio/BlackHole#option-2-install-via-homebrew), [SwitchAudioSource](https://github.com/deweller/switchaudio-osx#usage).
+
 The Bluetooth call-screen issue remains unresolved until measured on the owner's iPhone and car. The prototype requests the **phone microphone** with stereo Bluetooth output enabled, deliberately omits the Bluetooth hands-free option, and aborts listening if a hands-free route is detected. This is an experimental routing choice, not a claim that all head units comply.
 
 Advanced settings provides **Check car audio route** and native permission checks. Validate Joe → sound clip → timer → winner prompt → automatic recognition → points → next question repeatedly. Also check cabin noise, name pronunciation, low-volume music and clear timer pulses, pause, real calls and returning to playback. The first build deliberately pauses on background/audio interruption; automatic background/locked-screen play is not yet implemented. A diagnostic or simulator pass cannot close the car-audio release blocker.

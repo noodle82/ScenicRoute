@@ -8,6 +8,10 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
+      - name: Prepare clocked simulator audio output
+        script: |
+          cd "$CM_BUILD_DIR"
+          bash scripts/prepare-simulator-audio.sh
       - name: Install locked dependencies and bundled speech assets
         script: |
           cd "$CM_BUILD_DIR"
@@ -41,6 +45,10 @@ workflows:
         distribution_type: app_store
         bundle_identifier: uk.co.bluffle.scenicroute
     scripts:
+      - name: Prepare clocked simulator audio output
+        script: |
+          cd "$CM_BUILD_DIR"
+          bash scripts/prepare-simulator-audio.sh
       - name: Install locked dependencies and bundled speech assets
         script: |
           cd "$CM_BUILD_DIR"
