@@ -1,5 +1,14 @@
 import {speechBounds} from './audio-trim.js';
 import {speechRMS,matchedSpeech} from './audio-level.js';
+// Shared by live playback and the hardware-independent WebKit render check.
+export function scheduleNarrationBuffers(context,buffers,{sources=[],onEnded=()=>{}}={}){
+ const startAt=context.currentTime+.025;let at=startAt;
+ for(let i=0;i<buffers.length;i++){
+  const node=context.createBufferSource();node.buffer=buffers[i];node.connect(context.destination);sources.push(node);
+  if(i===buffers.length-1)node.onended=onEnded;node.start(at);at+=buffers[i].duration;
+ }
+ return {startAt,endAt:at,sources};
+}
 export async function recordingBytes(url,{fetchClip=value=>fetch(value),baseURL=globalThis.location?.href}={}){
  const response=await fetchClip(url);
  // Capacitor's iOS media handler returns URLResponse, not HTTPURLResponse.
@@ -49,11 +58,25 @@ export function continuousNarration(base,{contextFactory=()=>new (window.AudioCo
   if(current!==serial)return false;
   return new Promise(resolve=>{let done=false,guard;const scheduled=[];
    const finish=(ok,error)=>{if(done)return;done=true;clearTimeout(guard);for(const source of scheduled){source.onended=null;try{source.stop();source.disconnect();}catch{}}if(current===serial){sources=[];finishPending=null;if(error)failure(error);}resolve(ok);};
-   finishPending=()=>finish(false);let at=context.currentTime+.025;
-   try{buffers.forEach((buffer,i)=>{const node=context.createBufferSource();node.buffer=buffer;node.connect(context.destination);scheduled.push(node);if(i===buffers.length-1)node.onended=()=>finish(true);node.start(at);at+=buffer.duration;});sources=scheduled;
-    guard=setTimeout(()=>finish(false,Error('Audio stopped before the host finished. Tap Play to retry.')),Math.ceil((at-context.currentTime)*1000)+2500);
+   finishPending=()=>finish(false);
+   try{const timeline=scheduleNarrationBuffers(context,buffers,{sources:scheduled,onEnded:()=>finish(true)});sources=scheduled;
+    guard=setTimeout(()=>finish(false,Error('Audio stopped before the host finished. Tap Play to retry.')),Math.ceil((timeline.endAt-context.currentTime)*1000)+2500);
    }catch(error){finish(false,error);}
   });
  }
- return {...base,arm,cancel,speak,preload,getFailure:()=>lastFailure};
+ async function render(text,{createRenderContext=(channels,frames,rate)=>new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(channels,frames,rate),beforeRender=()=>{},onRendered=()=>{}}={}){
+  cancel();lastFailure=null;const current=serial,parts=base.parts(text),scheduled=[];
+  try{
+   if(!parts.length||parts.some(p=>!p.url))throw Error('Missing recording in render check: '+text);
+   const buffers=await Promise.all(parts.map(p=>decode(p.url)));if(current!==serial)return false;
+   const rate=24000,frames=Math.ceil((.05+buffers.reduce((n,b)=>n+b.duration,0))*rate),channels=Math.max(...buffers.map(b=>b.numberOfChannels));
+   const output=createRenderContext(channels,frames,rate);
+   scheduleNarrationBuffers(output,buffers,{sources:scheduled});sources=scheduled;beforeRender(output);
+   const audio=await bounded(output.startRendering(),15000,'WebKit audio rendering timed out.');
+   onRendered(audio);
+   return current===serial?audio:false;
+  }catch(error){if(current===serial)failure(error);return false;}
+  finally{for(const node of scheduled){node.onended=null;try{node.stop();node.disconnect();}catch{}}if(current===serial)sources=[];}
+ }
+ return {...base,arm,cancel,speak,preload,render,getFailure:()=>lastFailure};
 }

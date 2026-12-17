@@ -3,10 +3,8 @@ import {NativeSpeechEngine} from './native-speech.js';
 import {trimmedSpeech} from './audio-trim.js';
 import {recordingBytes,continuousNarration} from './continuous-narration.js';
 import {recordedParts} from './recorded-parts.js';
-import {activatePlaybackProbe} from './audio-probe-activation.js';
-import {verifyAudioClock} from './audio-clock-probe.js';
 import {speechBounds} from './audio-trim.js';
-const report=window.__scenicSpeechProbe={stage:'starting',finished:false,pass:false,clips:[]};
+const report=window.__scenicSpeechProbe={stage:'starting',finished:false,pass:false,clips:[],validationMode:'offline-webkit-render',livePlaybackVerified:false};
 function update(stage){report.stage=stage;document.getElementById('progress').textContent=stage;window.webkit?.messageHandlers?.scenicSpeechProbe?.postMessage(JSON.stringify(report));}
 try{
  report.registered=!!window.Capacitor?.Plugins?.ScenicOfflineVoice&&!!window.Capacitor?.Plugins?.ScenicDevice;
@@ -37,15 +35,6 @@ try{
   speechBounds(decoded.getChannelData(0),decoded.sampleRate);
   report.bundledJoeNames.push({name,decoded:true,duration:decoded.duration});
  }
- report.audioContextStates=[];
- const context=await activatePlaybackProbe({
-  createContext:()=>new (window.AudioContext||window.webkitAudioContext)(),
-  notify:()=>update('awaiting-playback-activation'),
-  onState:context=>report.audioContextStates.push({state:context.state,time:context.currentTime})
- });
- report.nativePlaybackActivation=true;
- update('Checking simulator output clock');
- report.audioClock=await verifyAudioClock(context);
  const engine=new NativeSpeechEngine(),store=indexedNameStore();let generated=0;
  const names=new NameAudio({store,offline:async text=>{generated++;const a=await engine.generate(text+'.','bm_george');return{...a,samples:trimmedSpeech(a.samples,a.sampleRate)};}});
  for(const text of ['Vespera','Zoravella']){
@@ -57,19 +46,26 @@ try{
   report.clips.push({name:text,ready:true,bytes:saved.size,ms:Math.round(performance.now()-start)});
  }
  if(generated!==2)throw Error('The native diagnostic did not generate two fresh names.');
- update('Playing Joe scoring and the next question');
+ update('Rendering Joe scoring and answer recordings');
  const original=window.ScenicNarration,catalogue={...window.SCENIC_HOST_AUDIO.assets,...window.SCENIC_NAME_AUDIO,...names.assets(),...window.SCENIC_ENGAGEMENT_AUDIO};
- const narrator=continuousNarration({...original,parts:text=>recordedParts(text,catalogue,original.normal,original.parts)},{contextFactory:()=>context});
- report.playbackChecks={};
+ const narrator=continuousNarration({...original,parts:text=>recordedParts(text,catalogue,original.normal,original.parts)},{contextFactory:()=>decoder});
+ report.renderChecks={};
  for(const [key,text] of [['score','Well done, Mum. One point to Mum.'],['savedName','Well done, Vespera. One point to Vespera.'],['answer','The answer is a hen.']]){
   report.playbackStage=key;report.playbackParts=recordedParts(text,catalogue,original.normal,original.parts);
-  if(!await narrator.speak(text)){report.audioFailure=narrator.getFailure();throw Error('Native scoring audio stopped at '+key+': '+(report.audioFailure?.message||'canceled without an audio error')+'; context='+context.state+', time='+context.currentTime);}
-  report.playbackChecks[key]=true;
+  const rendered=await narrator.render(text);
+  if(!rendered){report.audioFailure=narrator.getFailure();throw Error('WebKit scoring render failed at '+key+': '+(report.audioFailure?.message||'canceled'));}
+  speechBounds(rendered.getChannelData(0),rendered.sampleRate);
+  report.renderChecks[key]=true;
  }
  update('Checking audio cancellation and restart');
- const interrupted=narrator.speak('Have you got it?');setTimeout(()=>narrator.cancel(),150);
- if(await interrupted!==false)throw Error('Canceled host audio reported success.');
- if(!await narrator.speak('Any guesses?')){report.audioFailure=narrator.getFailure();throw Error('Host audio did not recover after cancellation: '+(report.audioFailure?.message||'canceled'));}
- report.playbackChecks.cancelAndRestart=true;await context.close();
+ let tailPeak=Infinity,frontPeak=0;
+ const interrupted=narrator.render('Have you got it?',{beforeRender:output=>{
+  output.suspend(.15).then(()=>{narrator.cancel();return output.resume();});
+ },onRendered:audio=>{const samples=audio.getChannelData(0);tailPeak=0;for(let i=0;i<samples.length;i++){if(i<.15*audio.sampleRate)frontPeak=Math.max(frontPeak,Math.abs(samples[i]));if(i>.25*audio.sampleRate)tailPeak=Math.max(tailPeak,Math.abs(samples[i]));}}});
+ if(await interrupted!==false||narrator.getFailure()||frontPeak<.0001||tailPeak>.0001)throw Error('Audio cancellation did not stop rendered samples: '+(narrator.getFailure()?.message||'incorrect rendered waveform'));
+ const restarted=await narrator.render('Any guesses?');
+ if(!restarted){report.audioFailure=narrator.getFailure();throw Error('Host render did not recover after cancellation: '+(report.audioFailure?.message||'canceled'));}
+ speechBounds(restarted.getChannelData(0),restarted.sampleRate);
+ report.renderChecks.cancelAndRestart=true;report.cancellation={frontPeak,tailPeak};
  report.nativeGenerationCalls=generated;report.pass=true;report.finished=true;update('passed');
 }catch(error){report.error=error.message;report.finished=true;update('failed');}

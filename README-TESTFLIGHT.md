@@ -43,15 +43,13 @@ Use a monotonically increasing `IOS_BUILD_NUMBER` if Codemagic's project counter
 
 Sources: [Codemagic signing](https://docs.codemagic.io/yaml-code-signing/signing-ios/), [Codemagic App Store Connect publishing](https://docs.codemagic.io/yaml-publishing/app-store-connect/), [Apple build upload](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/).
 
+## What the native CI check verifies
+
+The simulator must generate two fresh names through the native ONNX bridge, save and restore them, decode all bundled audio, and render scoring, saved-name and answer sequences through WebKit's OfflineAudioContext. Live playback and offline rendering share the recording lookup, decoding, volume matching and buffer scheduling code. Cancellation must produce non-silent samples before stopping and silence afterwards, followed by a successful new render.
+
+The report explicitly records `validationMode: offline-webkit-render` and `livePlaybackVerified: false`. It does not require a host sound card, install BlackHole, or claim that an offline render proves live speaker/microphone playback. A decoding, generation, saving, rendering or cancellation failure still blocks signing and upload.
+
 ## Physical-device release gate
-
-### Simulator audio output on Codemagic
-
-Both workflows first run `scripts/prepare-simulator-audio.sh`. This installs the official Homebrew `blackhole-2ch` and `switchaudio-osx` packages on the disposable macOS build host, restarts CoreAudio, and selects BlackHole as its output before the simulator starts. These packages are not included in the app. Setup refuses to run outside a Codemagic macOS environment.
-
-The native probe requires an advancing Web Audio clock as well as completed scoring, saved-name, answer and cancellation/restart playback. A context that reports `running` while its time remains zero fails explicitly. Host device inventories and the selected output are saved under `build/speech-diagnostics`. There is no offline-render substitute or silent playback bypass.
-
-Setup references: [BlackHole installation](https://github.com/ExistentialAudio/BlackHole#option-2-install-via-homebrew), [SwitchAudioSource](https://github.com/deweller/switchaudio-osx#usage).
 
 The Bluetooth call-screen issue remains unresolved until measured on the owner's iPhone and car. The prototype requests the **phone microphone** with stereo Bluetooth output enabled, deliberately omits the Bluetooth hands-free option, and aborts listening if a hands-free route is detected. This is an experimental routing choice, not a claim that all head units comply.
 
