@@ -7,3 +7,8 @@ body:not(.playing){padding-top:env(safe-area-inset-top);padding-bottom:env(safe-
 body.playing{padding:0}
 .playing #stage{width:100%;max-width:none;margin:0;padding:0;height:100vh;height:100dvh}
 .playing .screen{border-radius:0;padding:calc(env(safe-area-inset-top) + 12px) max(14px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(14px,env(safe-area-inset-left));background:#302056}
+.playing .stage-top .spot-target-control{width:44px;height:44px;flex:none;background:#c0efd9;color:#302056;margin-left:auto}
+.playing .stage-top .spot-target-control svg{width:32px;height:32px}
+.playing .stage-top .spot-target-control+[data-action=tools]{margin-left:0}
+.stage-bottom [data-action=repeat]{grid-column:1}
+.stage-bottom [data-action=skipQuestion]{grid-column:2;background:#fff2cb}

@@ -1,4 +1,5 @@
 import {speechBounds} from './audio-trim.js';
+import {speechRMS,matchedSpeech} from './audio-level.js';
 export async function recordingBytes(url,{fetchClip=value=>fetch(value),baseURL=globalThis.location?.href}={}){
  const response=await fetchClip(url);
  // Capacitor's iOS media handler returns URLResponse, not HTTPURLResponse.
@@ -23,7 +24,15 @@ export function continuousNarration(base,{contextFactory=()=>new (window.AudioCo
    // Treat silence as padding; keep breath/word endings rather than clipping to a fixed length.
    bounds=speechBounds(decoded.getChannelData(0),decoded.sampleRate);
    const output=context.createBuffer(decoded.numberOfChannels,bounds.end-bounds.start,decoded.sampleRate);
-   for(let ch=0;ch<decoded.numberOfChannels;ch++)output.copyToChannel(decoded.getChannelData(ch).subarray(bounds.start,bounds.end),ch);
+   let target;
+   if(String(url).startsWith('blob:')){
+    const reference=globalThis.SCENIC_NAME_AUDIO?.mum;
+    if(reference){const joe=await decode(reference);target=speechRMS(joe.getChannelData(0),joe.sampleRate);}
+   }
+   for(let ch=0;ch<decoded.numberOfChannels;ch++){
+    const samples=decoded.getChannelData(ch).subarray(bounds.start,bounds.end);
+    output.copyToChannel(target?matchedSpeech(samples,decoded.sampleRate,target):samples,ch);
+   }
    return output;
   })();cache.set(url,pending);try{const result=await pending;while(cache.size>48)cache.delete(cache.keys().next().value);return result;}catch(e){cache.delete(url);throw e;}
  }

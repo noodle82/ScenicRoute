@@ -9,9 +9,32 @@ if(!source)throw Error('Existing Scenic Route source missing. Set SCENIC_WEB_SOU
 const dest=path.join(root,'dist');
 fs.mkdirSync(dest,{recursive:true});fs.cpSync(source,dest,{recursive:true});
 fs.cpSync(path.join(root,'web'),dest,{recursive:true});
-let app=fs.readFileSync(path.join(dest,'app.js'),'utf8');
+let app=fs.readFileSync(path.join(dest,'app.js'),'utf8').replace(/\r\n/g,'\n');
 function change(from,to){if(!app.includes(from))throw Error('Scenic Route changed: missing patch '+from.slice(0,65));app=app.replace(from,to);}
 change('function speakLine(text,voice) {','function speakLine(text,voice) {\n return Promise.resolve(false); // Installed app never uses the phone voice.');
+change('audioContext ||= new Ctx();','audioContext ||= window.ScenicAudioContext?ScenicAudioContext():new Ctx();');
+change('const token=speechToken;\n const fallback=',`const token=speechToken;
+ if(window.ScenicNative?.present){
+  stopRecognition();
+  try{await ScenicNative.preparePlayback();}catch{return false;}
+  if(token!==speechToken)return false;
+ }
+ const fallback=`);
+change('run.finalReading?"":actions(button("Play again","restart",true),button("Plan a new trip","home"))','actions(button("Play again","restart",true),button("Create new journey","home"))');
+change('run.finalLines=finalResults();','run.finalLines=finalResults();\n const finishingRun=run,finishingLines=[...run.finalLines];');
+change('if(!await narrate(serial,...run.finalLines))return;','if(run!==finishingRun||!valid(serial)||!await narrate(serial,...finishingLines))return;');
+// Start the microphone before the ready cue, rather than after the cue finishes.
+change('if(audioEnabled){unlockAudio();await hold(playSound("beep"));}','if(audioEnabled)unlockAudio();');
+change('await hold(playSound("beep"));','if(audioEnabled)unlockAudio();');
+change('recognitionListening=true;micPermissionReady=true;','recognitionListening=true;micPermissionReady=true;if(audioEnabled&&["score","spot"].includes(run?.phase))playSound("beep");');
+change('async function replayHost() {','async function replayHost() {\n const replayRun=run,replaySerial=run?.serial;\n if(run&&!run.paused){unlockHost();stopRecognition();try{await window.ScenicNative?.preparePlayback();}catch(e){if(run===replayRun)voiceMessage(e.message);return;}if(run!==replayRun||!valid(replaySerial))return;}');
+// Keep Spotter visible at the top and both skip actions in the shared bottom row.
+change("const controlIcons={","const controlIcons={\n next:'<path d=\"m5 5 10 7-10 7Zm13 0v14\"/>',\n rounds:'<path d=\"m3 5 8 7-8 7Zm9 0 8 7-8 7Zm10 0v14\"/>',");
+change('const skipControl=final||run.spotOnly?"":iconButton("Skip round","skipRound","skip");','const skipControl=final||run.spotOnly?"":iconButton("Skip round","skipRound","rounds");\n const questionControl=final||run.spotOnly?"":iconButton("Skip question","skipQuestion","next");');
+change('${spotButton}${repeatControl}${pauseControl}${skipControl}${scoreControl}','${repeatControl}${questionControl}${pauseControl}${skipControl}${scoreControl}');
+change('${options}</div>','${spotButton}${options}</div>');
+change('if(a==="toggleAudio")','if(a==="skipQuestion"){if(!run.paused&&["prompt","answer","score"].includes(run.phase))advanceChallenge();return;}\n if(a==="toggleAudio")');
+change('updateListeningIndicator();\n if(run.paused','updateListeningIndicator();\n const skipQuestionButton=$("stage").querySelector(\'[data-action="skipQuestion"]\');if(skipQuestionButton)skipQuestionButton.disabled=run.paused||!["prompt","answer","score"].includes(run.phase);\n if(run.paused');
 change('function showPlayers() {','function showPlayers() {\n if(window.ScenicNames)ScenicNames.currentPlayers=[...players];');
 change('</span></span></button></div>`;','</span></span><span class="name-audio-state ${ScenicNames?.status(p).source===\'offline\'?\'offline\':\'\'}" role="status" aria-label="${escapeHtml(ScenicNames?.status(p).label||\'Preparing name\')}" title="${escapeHtml(ScenicNames?.status(p).label||\'Preparing name\')}">${ScenicNames?.status(p).state===\'ready\'?\'✓\':ScenicNames?.status(p).state===\'error\'?\'!\':\'…\'}</span></button></div>`;');
 // Use window-qualified access while the module graph is still loading.
@@ -40,6 +63,9 @@ change('if(a==="pause"){run.panel=null;if(run.paused&&audioEnabled)unlockHost();
 app+='\nwindow.addEventListener("name-audio-ready",()=>showPlayers());\nwindow.addEventListener("name-audio-changed",()=>{if(!run)showPlayers();});\nwindow.addEventListener("scenic-native-interruption",event=>{if(event.detail?.state==="ended")return;if(run&&!run.paused)pause();});\n';
 fs.writeFileSync(path.join(dest,'app.js'),app);
 const narration=path.join(dest,'narration.js');fs.writeFileSync(narration,fs.readFileSync(narration,'utf8').replace('const assets=()=>window.SCENIC_HOST_AUDIO?.assets||{};','const assets=()=>({...window.SCENIC_HOST_AUDIO?.assets,...window.ScenicNames?.assets()});'));
+const gamesFile=path.join(dest,'games.js');let gameSource=fs.readFileSync(gamesFile,'utf8');
+if(!gameSource.includes('if(age===undefined)return "tween";'))throw Error('Missing trivia default patch.');
+gameSource=gameSource.replace('if(age===undefined)return "tween";','if(age===undefined)return "teen";').replace('if(age<12)return "tween";','if(age<11)return "tween";');fs.writeFileSync(gamesFile,gameSource);
 const index=path.join(dest,'index.html');let html=fs.readFileSync(index,'utf8');
 html=html.replace('width=device-width,initial-scale=1','width=device-width,initial-scale=1,viewport-fit=cover');
 html=html.replace('<script defer src="./app.js?', '<script defer src="./common-name-audio.js"></script><script defer src="./native-adapter.js"></script><script type="module" src="./native-names.js"></script><script defer src="./app.js?');
@@ -56,6 +82,8 @@ const nameUrls=Object.values(context.SCENIC_NAME_AUDIO||{});
 if(!context.SCENIC_NAME_AUDIO?.mum||!context.SCENIC_NAME_AUDIO?.dad)throw Error('Mum and Dad must be bundled Joe recordings.');
 const missingNames=[...new Set(nameUrls)].filter(u=>!fs.existsSync(path.join(dest,u)));
 if(missingNames.length)throw Error('Missing bundled Joe names: '+missingNames.join(', '));
+context.window=context;vm.runInContext(fs.readFileSync(path.join(dest,'soundtrack.js'),'utf8'),context);
+for(const track of context.ScenicSoundtrack.tracks)if(!fs.existsSync(path.join(dest,track.url)))throw Error('Missing music and timer recording: '+track.url);
 const parts=JSON.parse(fs.readFileSync(path.join(dest,'vendor/speech/models/kokoro/onnx/parts.json')));
 for(const part of parts.parts)if(!fs.existsSync(path.join(dest,'vendor/speech/models/kokoro/onnx',part.file)))throw Error('Offline model part missing: '+part.file);
 console.log('Built native web assets from',source,'with',new Set(urls).size,'Joe clips; no phone voice or native service worker.');

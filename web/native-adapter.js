@@ -21,7 +21,8 @@ window.ScenicNative=(()=>{
  }
  window.SpeechRecognition=Recognition;
  device.addListener('interruption',event=>window.dispatchEvent(new CustomEvent('scenic-native-interruption',{detail:event})));
- return {present:true,device,async permissions(){return device.requestPermissions();},async status(){return device.status();},async resumeAudio(){await stop;return device.resumeAudio();}};
+ const preparePlayback=async()=>{await stop;return device.resumeAudio();};
+ return {present:true,device,async permissions(){return device.requestPermissions();},async status(){return device.status();},resumeAudio:preparePlayback,preparePlayback};
 })();
 window.ScenicNamesReady=new Promise(resolve=>window.addEventListener('name-audio-ready',resolve,{once:true}));
 window.addEventListener('DOMContentLoaded',()=>{

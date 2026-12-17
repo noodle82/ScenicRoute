@@ -17,6 +17,14 @@ try{
  // Exercise the same local media loader as Meet the players inside WKWebView.
  // OfflineAudioContext decodes real bundled bytes without an autoplay gesture.
  const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000);
+ report.musicRecordings=[];
+ for(const track of ['lobby','bossa','classic']){
+  update('Checking bundled music and timer: '+track);
+  const decoded=await decoder.decodeAudioData(await recordingBytes('./audio/music/elevator-'+track+'-v4.mp3'));
+  speechBounds(decoded.getChannelData(0),decoded.sampleRate);
+  if(decoded.duration<29.9)throw Error('Music timer recording is incomplete: '+track);
+  report.musicRecordings.push({track,decoded:true,duration:decoded.duration});
+ }
  report.bundledJoeNames=[];
  for(const name of ['Mum','Dad']){
   update('Checking bundled Joe recording: '+name);
