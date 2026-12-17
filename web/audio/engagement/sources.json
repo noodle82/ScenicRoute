@@ -1,0 +1,60 @@
+{
+  "provider": "ElevenLabs",
+  "voice": "Grandfather Joe",
+  "voiceId": "0lp4RIz96WD1RUtvEu3Q",
+  "generatedOnce": true,
+  "runtimeRequests": false,
+  "characters": 161,
+  "clips": [
+    {
+      "text": "Have you got it?",
+      "file": "8bb61044c88da55a8a5882ad.mp3",
+      "sha256": "051924919318934c710d8866ca7bf787162aaa47a42048c77c4f5a6222d80ed0"
+    },
+    {
+      "text": "Any guesses?",
+      "file": "523f243f2b560abd613a8ea1.mp3",
+      "sha256": "4ca0a4586975ad8295c1fbe04b498fc95f84deadad2bdb304eb2413438544cfb"
+    },
+    {
+      "text": "What do you reckon?",
+      "file": "3a3e9dc1b17764411964258b.mp3",
+      "sha256": "bfd1939f7ef1d365f6f07437b9d7050975749a207dcd99f85de976372e32c486"
+    },
+    {
+      "text": "Got an answer?",
+      "file": "bfc4536d3c7498d753350acb.mp3",
+      "sha256": "eeff1473e005306ef85e224d5053cc78220d13b6a9e2c3dbbedbf98d34dc247e"
+    },
+    {
+      "text": "Ready for the answer?",
+      "file": "01af7e716efd27150e00d701.mp3",
+      "sha256": "2be80657d031f8e6b4f7ec0b1ca13474e2c48def4c7cb623eb46b31c0db8643d"
+    },
+    {
+      "text": "One last guess.",
+      "file": "182f9d730f284ca7dcfa975e.mp3",
+      "sha256": "f4adc3dd1963255f9ab122c466bebfc08ec612984d38d8996d2f112d40f5814b"
+    },
+    {
+      "text": "Think you’ve got it?",
+      "file": "4c5171a15aa66a7a101c8e82.mp3",
+      "sha256": "67a6d37079a6d0b4035af4de81a816efd6637f77b5262d2d00e8fa4dab95ce4f"
+    },
+    {
+      "text": "The answer is",
+      "file": "d9191a43c64b288e18de9846.mp3",
+      "sha256": "6141f68f6a6ebf1fd9814a4676fbec7c7ef928c227bee4e5ac509f226895192c"
+    },
+    {
+      "text": "The answer is a",
+      "file": "39e93e6682e84d9fef8c5f62.mp3",
+      "sha256": "0b13f95aa2ca8a066859bf7979ca5adabd93f5961b641a8bc2be6df90916d7d0"
+    },
+    {
+      "text": "The answer is an",
+      "file": "c2998ccb84193a6efc06c0a0.mp3",
+      "sha256": "35adcf054ffd377ddd66e15371c3ca990f65e365813ead27e7587e7052cffb6a"
+    }
+  ]
+}

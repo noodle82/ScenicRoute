@@ -1,7 +1,8 @@
 import {NameAudio,indexedNameStore} from './name-audio.js';
 import {NativeSpeechEngine} from './native-speech.js';
 import {trimmedSpeech} from './audio-trim.js';
-import {recordingBytes} from './continuous-narration.js';
+import {recordingBytes,continuousNarration} from './continuous-narration.js';
+import {recordedParts} from './recorded-parts.js';
 import {speechBounds} from './audio-trim.js';
 const report=window.__scenicSpeechProbe={stage:'starting',finished:false,pass:false,clips:[]};
 function update(stage){report.stage=stage;document.getElementById('progress').textContent=stage;window.webkit?.messageHandlers?.scenicSpeechProbe?.postMessage(JSON.stringify(report));}
@@ -45,5 +46,19 @@ try{
   report.clips.push({name:text,ready:true,bytes:saved.size,ms:Math.round(performance.now()-start)});
  }
  if(generated!==2)throw Error('The native diagnostic did not generate two fresh names.');
+ update('Playing Joe scoring and the next question');
+ const original=window.ScenicNarration,catalogue={...window.SCENIC_HOST_AUDIO.assets,...window.SCENIC_NAME_AUDIO,...names.assets(),...window.SCENIC_ENGAGEMENT_AUDIO};
+ const context=new (window.AudioContext||window.webkitAudioContext)();
+ const narrator=continuousNarration({...original,parts:text=>recordedParts(text,catalogue,original.normal,original.parts)},{contextFactory:()=>context});
+ report.playbackChecks={};
+ for(const [key,text] of [['score','Well done, Mum. One point to Mum.'],['savedName','Well done, Vespera. One point to Vespera.'],['answer','The answer is a hen.']]){
+  if(!await narrator.speak(text))throw Error('Native scoring audio stopped at '+key);
+  report.playbackChecks[key]=true;
+ }
+ update('Checking audio cancellation and restart');
+ const interrupted=narrator.speak('Have you got it?');setTimeout(()=>narrator.cancel(),150);
+ if(await interrupted!==false)throw Error('Canceled host audio reported success.');
+ if(!await narrator.speak('Any guesses?'))throw Error('Host audio did not recover after cancellation.');
+ report.playbackChecks.cancelAndRestart=true;await context.close();
  report.nativeGenerationCalls=generated;report.pass=true;report.finished=true;update('passed');
 }catch(error){report.error=error.message;report.finished=true;update('failed');}

@@ -1,9 +1,9 @@
 import {recordingBytes} from './continuous-narration.js';
 export function nativeSoundtrack(previous,{getContext,read=recordingBytes}={}){
- const tracks=previous.tracks,cache=new Map();let index=0,last=-1,level=previous.status().level,serial=0,job,source,gain,playing=false,error='',lastDeadline=0;
+ const tracks=previous.tracks,cache=new Map(),tones=new Set();let index=0,last=-1,level=previous.status().level,serial=0,job,source,gain,playing=false,error='',lastDeadline=0;
  const url=()=>tracks[index].url;
  const arm=()=>{const ctx=getContext();if(ctx.state!=='running')ctx.resume().catch(()=>{});return ctx;};
- function decode(path){if(!cache.has(path)){const pending=(async()=>{const bytes=await read(path),buffer=await arm().decodeAudioData(bytes);
+ function decode(path){if(!cache.has(path)){const pending=(async()=>{const bytes=await read(path),buffer=await getContext().decodeAudioData(bytes);
   if(tracks.some(track=>track.url===path)){
    // These files already contain a heavily attenuated bed. Avoid applying a
    // second near-silent level before the user's music slider. Keep embedded cues.
@@ -13,13 +13,13 @@ export function nativeSoundtrack(previous,{getContext,read=recordingBytes}={}){
    for(let ch=0;ch<buffer.numberOfChannels;ch++){const data=buffer.getChannelData(ch);for(let i=0;i<data.length;i++){const x=data[i]*factor,a=Math.abs(x);data[i]=a<=.9?x:Math.sign(x)*(.9+.08*Math.tanh((a-.9)/.08));}}
   }
   return buffer;})();cache.set(path,pending);pending.catch(()=>cache.delete(path));}return cache.get(path);}
- function stop(){serial++;clearTimeout(job);job=null;playing=false;try{source?.stop();}catch{}source?.disconnect();gain?.disconnect();source=gain=null;}
+ function stop(){serial++;clearTimeout(job);job=null;playing=false;try{source?.stop();}catch{}source?.disconnect();gain?.disconnect();source=gain=null;for(const tone of tones){try{tone.stop();}catch{}}tones.clear();}
  function preload(){return Promise.all([decode(url()),decode('./audio/ui/listen.wav')]);}
  function setLevel(value){const next=Number(value);level=Number.isFinite(next)?Math.max(0,Math.min(1,next)):.25;if(gain)gain.gain.value=level;if(!level)stop();}
  function select(next){stop();index=next;decode(url()).catch(e=>{error=e.message;});return tracks[index].id;}
  function nextTrack(){const choices=tracks.map((_,i)=>i).filter(i=>i!==last);last=choices[Math.floor(Math.random()*choices.length)];return select(last);}
- function tone(ctx,frequency,duration,volume){const oscillator=ctx.createOscillator(),amp=ctx.createGain(),at=ctx.currentTime+.015;oscillator.frequency.value=frequency;amp.gain.setValueAtTime(0,at);amp.gain.linearRampToValueAtTime(volume,at+.015);amp.gain.linearRampToValueAtTime(0,at+duration);oscillator.connect(amp).connect(ctx.destination);oscillator.start(at);oscillator.stop(at+duration+.02);oscillator.onended=()=>{oscillator.disconnect();amp.disconnect();};}
- function signal(){const ctx=arm();tone(ctx,740,.38,.12);return 420;}
+ function tone(ctx,frequency,duration,volume){const oscillator=ctx.createOscillator(),amp=ctx.createGain(),at=ctx.currentTime+.015;tones.add(oscillator);oscillator.frequency.value=frequency;amp.gain.setValueAtTime(0,at);amp.gain.linearRampToValueAtTime(volume,at+.015);amp.gain.setValueAtTime(volume,at+duration-.035);amp.gain.linearRampToValueAtTime(0,at+duration);oscillator.connect(amp).connect(ctx.destination);oscillator.start(at);oscillator.stop(at+duration+.02);oscillator.onended=()=>{tones.delete(oscillator);oscillator.disconnect();amp.disconnect();};}
+ function signal(){const ctx=arm();tone(ctx,740,.42,.32);return 470;}
  function theme(){const ctx=arm();tone(ctx,440,.55,.05);return 600;}
  function ending(){if(Math.abs(Date.now()-lastDeadline)<400)return 150;tone(arm(),554.365,.38,.08);return 430;}
  function countdown(_ctx,deadline,isValid,onIssue=()=>{}){

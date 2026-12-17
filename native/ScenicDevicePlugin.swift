@@ -59,7 +59,9 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin {
     deinit { observation.forEach(NotificationCenter.default.removeObserver) }
     private func playback() throws {
         // WebKit plays Joe in its own audio session. Native capture must coexist with it.
-        try audio.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        if audio.category != .playback || audio.mode != .default || !audio.categoryOptions.contains(.mixWithOthers) {
+            try audio.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        }
         try audio.setActive(true)
     }
     private func route() -> [String:Any] {

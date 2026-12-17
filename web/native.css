@@ -12,3 +12,7 @@ body.playing{padding:0}
 .playing .stage-top .spot-target-control+[data-action=tools]{margin-left:0}
 .stage-bottom [data-action=repeat]{grid-column:1}
 .stage-bottom [data-action=skipQuestion]{grid-column:2;background:#fff2cb}
+.playing .stage-quick-tools{display:flex;flex-direction:column;align-items:center;gap:8px;margin-left:auto;flex:none}
+.playing .stage-quick-tools .icon-control{margin:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:5px}
+.playing .stage-quick-tools .spot-target-control{padding:0;overflow:hidden}
+.playing .stage-quick-tools .spot-target-control .spot-object{display:block;width:100%;height:100%;margin:0;flex:none;transform:none}

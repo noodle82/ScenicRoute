@@ -28,3 +28,9 @@ test('native resume failure reaches Play so the game can remain paused and retry
  const {context}=adapter({resumeAudio:async()=>{throw Error('Audio unavailable');}});
  await assert.rejects(context.ScenicNative.resumeAudio(),/Audio unavailable/);
 });
+
+test('normal Joe sentences wait for capture cleanup without reactivating native audio',async()=>{
+ let activations=0;const {context}=adapter({resumeAudio:async()=>{activations++;}});
+ await context.ScenicNative.preparePlayback();await context.ScenicNative.preparePlayback();assert.equal(activations,0);
+ await context.ScenicNative.resumeAudio();assert.equal(activations,1);
+});

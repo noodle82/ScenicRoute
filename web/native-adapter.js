@@ -21,8 +21,11 @@ window.ScenicNative=(()=>{
  }
  window.SpeechRecognition=Recognition;
  device.addListener('interruption',event=>window.dispatchEvent(new CustomEvent('scenic-native-interruption',{detail:event})));
- const preparePlayback=async()=>{await stop;return device.resumeAudio();};
- return {present:true,device,async permissions(){return device.requestPermissions();},async status(){return device.status();},resumeAudio:preparePlayback,preparePlayback};
+ // Stopping capture already restores playback in native code. Reactivating the
+ // native session before every sentence can interrupt WebKit's active output.
+ const preparePlayback=async()=>{await stop;};
+ const resumeAudio=async()=>{await stop;return device.resumeAudio();};
+ return {present:true,device,async permissions(){return device.requestPermissions();},async status(){return device.status();},resumeAudio,preparePlayback};
 })();
 window.ScenicNamesReady=new Promise(resolve=>window.addEventListener('name-audio-ready',resolve,{once:true}));
 window.addEventListener('DOMContentLoaded',()=>{
