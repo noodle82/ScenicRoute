@@ -2,6 +2,7 @@ name: Native audio validation
 on:
   push:
     branches: [audio-decoder-validation]
+    paths: ['web/**', 'native/**', 'scripts/**', 'tests/**']
   workflow_dispatch:
 permissions:
   contents: read
