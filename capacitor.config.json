@@ -1,7 +1,14 @@
 {
   "appId": "uk.co.bluffle.scenicroute",
-  "appName": "Scenic Route",
+  "appName": "Scenic Route!",
   "webDir": "dist",
-  "server": {"hostname":"localhost","iosScheme":"capacitor"},
-  "ios": {"backgroundColor":"#302056","contentInset":"never","allowsLinkPreview":false}
+  "server": {
+    "hostname": "localhost",
+    "iosScheme": "capacitor"
+  },
+  "ios": {
+    "backgroundColor": "#302056",
+    "contentInset": "never",
+    "allowsLinkPreview": false
+  }
 }
