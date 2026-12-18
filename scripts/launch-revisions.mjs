@@ -1,0 +1,34 @@
+import {MEMORY_ITEMS} from '../web/game-rules.js';
+export function launchApp(input){let app=input;const change=(a,b)=>{if(!app.includes(a))throw Error('Launch revision missing '+a.slice(0,90));app=app.replace(a,b);};
+ change('let audioEnabled = prefs.audio,','let audioEnabled = true,');
+ change('return current().game.id==="story"?Math.max(currentCard().sec,run.names.length*18):currentCard().sec;','return current().game.id==="story"?60:currentCard().sec;');
+ change("let timerOverride=game.id==='riddles'?20:game.id==='closest'?15:undefined;","let timerOverride=['riddles','debate','defend'].includes(game.id)?20:game.id==='closest'?15:game.id==='story'?60:game.id==='wrong'?5:undefined;");
+ change("else if(game.id==='defend')timerOverride=45;","else if(game.id==='defend')timerOverride=20;");
+ change('let cards=pool.slice(0,take);','pool=rememberedOpening(pool,game.id);\n  let cards=pool.slice(0,take);');
+ change('deck=shuffle(triviaCards(level));','deck=rememberedOpening(shuffle(triviaCards(level)),"trivia:"+level).reverse();');
+ change('if(isPitchGame(game)){\n   const order=', 'if(game.id==="wrong"){const order=ScenicGameRules.oldestFirst(players.slice(0,playerCount),name=>playerAges.get(cleanName(name)));cards=cards.flatMap((card,questionIndex)=>order.map(speaker=>({...card,speaker,questionIndex,sec:5})));}\n  if(isPitchGame(game)){\n   const order=');
+ change('function playerPrompt(question) {','function playerPrompt(question) {\n if(current().game.id==="wrong")return run.names[currentCard().speaker]+", "+question.charAt(0).toLowerCase()+question.slice(1);');
+ change('isPlayerTurn()||isPitchGame()?"Finish turn"','isPlayerTurn()||isPitchGame()||r.game.id==="wrong"?"Finish turn"');
+ change('prompt(isPitchGame()?"":hostLine','prompt(isPitchGame()||current().game.id==="wrong"?"":hostLine');
+ change('intro=run.clues?','intro=r.game.id==="wrong"?"Question "+(c.questionIndex+1)+" of 3 · 5 seconds":run.clues?');
+ change('function timeReached(card) {','function timeReached(card) {\n if(current().game.id==="wrong")return advanceChallenge();');
+ change('function reveal(result="") {','function reveal(result="") {\n if(current().game.id==="wrong")return advanceChallenge();');
+ change('if(!await narrate(serial,spotAnnouncement(),lead,playerPrompt(c.q)))return;','if(!await narrate(serial,questionHalfwayScores(),spotAnnouncement(),lead,playerPrompt(c.q)))return;');
+ // Existing recap already contains the overall scores: add one halfway introduction.
+ change('if(await narrate(serial,spotAnnouncement(),run.recap.speech)&&run.auto)', 'if(await narrate(serial,run.rounds.length>4&&run.ri+1===Math.ceil(run.rounds.length/2)?halfwayIntro():"",spotAnnouncement(),run.recap.speech)&&run.auto)');
+ change('async function announceRecap() {','async function announceRecap() {\n if(run.rounds.length>4&&run.ri+1===Math.ceil(run.rounds.length/2))run.halfwayJourneyRead=true;');
+ change('function continueAfterRecap() {','function continueAfterRecap() {\n if(run.rounds.length>4&&run.ri+1===Math.ceil(run.rounds.length/2)&&!run.halfwayJourneyRead){run.recap={game:current().game.name,title:"Halfway scores",speech:"Here’s the overall scoreboard. "+scoreList().map(p=>p.name+", "+p.points+" "+(p.points===1?"point":"points")).join(". ")+"."};announceRecap();return;}');
+ change('$("stage").addEventListener("click",e=>{','$("stage").addEventListener("click",async e=>{');
+ change('if(a==="pause"){run.panel=null;pause();return;}','if(run.paused&&["begin","reveal","advance","continueRecap","spotNo","spotContinue","chapterNext","skipQuestion","skipRound","nextRound","repeat","skipSpot"].includes(a)){if(!await resumeForAction())return;}\n if(a==="pause"){run.panel=null;pause();return;}');
+ change('skipQuestionButton.disabled=run.paused||!', 'skipQuestionButton.disabled=!');
+ change('const blocked=run.paused?["repeat","skipRound","skipSpot"]:', 'const blocked=run.paused?[]:');
+ change('button(audioEnabled?"Mute host":"Turn host on","toggleAudio"),','');
+ change('if(game.id===\'story\')timer=Math.max(timer,players.length*18);',"if(game.id==='story')timer=60;");
+ change('seconds+=settings.count*average(questionTime);','seconds+=settings.count*(game.id==="wrong"?players.length:1)*average(questionTime);');
+ app+='\nconst openingHistory=(()=>{try{const data=JSON.parse(localStorage.getItem("scenic-opening-questions")||"{}");return data&&typeof data==="object"&&!Array.isArray(data)?data:{};}catch{return {};}})();\nfunction rememberedOpening(cards,key){const result=ScenicGameRules.avoidRepeatedOpening(cards,key,openingHistory);try{localStorage.setItem("scenic-opening-questions",JSON.stringify(openingHistory));}catch{}return result;}\nfunction halfwayIntro(){const lines=["We’re halfway through.","Halfway there. Let’s see who’s in front.","Time for a quick look at the scores.","We’re at the halfway point. How’s everyone doing?"];return lines[run.ri%lines.length];}\nfunction questionHalfwayScores(){if(!scoresQuestion()||current().cards.length<=4||run.ci!==Math.ceil(current().cards.length/2))return "";return halfwayIntro()+" Here’s the overall scoreboard. "+scoreList().map(p=>p.name+", "+p.points+" "+(p.points===1?"point":"points")).join(". ")+".";}\nasync function resumeForAction(){if(!run||run.resuming)return false;const pausedRun=run,serial=run.serial;run.resuming=true;try{await window.ScenicNative?.resumeAudio();if(run!==pausedRun||run.serial!==serial)return false;run.paused=false;run.audioError="";run.deadline=0;run.serial=++phaseSerial;paint();return true;}catch(e){if(run===pausedRun)voiceMessage(e.message||"Audio could not resume. Try again.");return false;}finally{pausedRun.resuming=false;}}\n';
+ // Apply revised rules after host-script.js has supplied its older introductions.
+ return 'for(const game of GAMES){if(game.id==="wrong")game.intro="Wrong Answers Only. We’re going from oldest to youngest. I’ll ask each of you the same question. You have five seconds to give me a wonderfully wrong answer.";}\n'+app;
+}
+export function launchHTML(html){return html.replace('class="outline audio" id="audio"','class="outline audio" id="audio" hidden aria-hidden="true"').replace('</footer>','<nav aria-label="App information"><a href="./privacy/index.html">Privacy</a> · <a href="./support/index.html">Support</a></nav></footer>').replace('<section class="native-settings">','<section class="native-settings"><p><a href="./privacy/index.html">Privacy policy</a> · <a href="./support/index.html">Help and support</a></p><button class="outline" type="button" id="deleteSavedData">Delete saved data</button>');}
+
+export function launchGames(source){const cards=MEMORY_ITEMS.map((item,i)=>({q:"Dad took us on a scenic route and we saw "+item+". Your turn.",a:"Who remembered the longest list?",sec:60,reviewId:"simple-memory-"+i}));return source+"\nGAMES.find(g=>g.id===\"memory\").cards="+JSON.stringify(cards)+";\n";}

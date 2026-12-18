@@ -1,0 +1,120 @@
+{
+  "provider": "ElevenLabs",
+  "voice": "Grandfather Joe",
+  "voiceId": "0lp4RIz96WD1RUtvEu3Q",
+  "generatedOnce": true,
+  "runtimeRequests": false,
+  "characters": 1486,
+  "clips": [
+    {
+      "text": "We’re halfway through.",
+      "file": "3f400679cd1e277c71bdade0.mp3",
+      "sha256": "e46da6392792c12c54df1b2cefc963170efbb6c51eb22503c52162120d9d07ac"
+    },
+    {
+      "text": "Wrong Answers Only. We’re going from oldest to youngest. I’ll ask each of you the same question. You have five seconds to give me a wonderfully wrong answer.",
+      "file": "d47e1d99db5a8e41334ec719.mp3",
+      "sha256": "daff0bad79a7db039ca42b6567008c7f5ccf09c1a4e71f688305d708b7abf10d"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a traffic cone. Your turn.",
+      "file": "d892d3c975680fdeb59588e8.mp3",
+      "sha256": "33c8265ff92decca207fcc35a8161e564a2bcbb4e2aad7d3325b2d840979312d"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a rubber duck. Your turn.",
+      "file": "c23640d4f998abc9aa022191.mp3",
+      "sha256": "1450e654b0c9a56d39fa740c4ca1339ba810bf483070901831d3ccb9c0145568"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a dinosaur. Your turn.",
+      "file": "2084f8485e3c06bce5a6b80b.mp3",
+      "sha256": "2524973ec95599bc611cb06fd74f3e5cfa1150a86788392577dae61e9f0a8863"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a shopping trolley. Your turn.",
+      "file": "f6897b753d32d2999d24592f.mp3",
+      "sha256": "57a149cf3d04b426efcd463d0dfa72ccfa6aae283f0ac2832f399aa475613ec8"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw an ice cream van. Your turn.",
+      "file": "18e7e99f03992e2b0401665d.mp3",
+      "sha256": "1c1a4c489c57eb3d7da47c42da9feb0f48ac3ff68ccea5dd42aa0cafe9627b2a"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a giant teapot. Your turn.",
+      "file": "649ae7ec5da7402cc19c0711.mp3",
+      "sha256": "e4db90a6a0e3bcf7c5b304857ca2d19dc26ec7df90eb2c225fd9514ded6c15d7"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a banana. Your turn.",
+      "file": "601cd1931cc8c683865078cb.mp3",
+      "sha256": "c7d1d04aafd8cfb2b242bdbd36d1e0baa5c7191813fcae7f74642a0a17fd8dd0"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a garden gnome. Your turn.",
+      "file": "3762f1c600dd632826a430fe.mp3",
+      "sha256": "07bfe19576a05dd9dcb766e73580a68b4242fa410d419e72655d7227f60ea9ab"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a tractor. Your turn.",
+      "file": "04b844a2bf55d58f33ad72a5.mp3",
+      "sha256": "8d071614b37817eb1eab3a2c467984cf2e6b0cea9c07a15bc30496e6f852c654"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a pink flamingo. Your turn.",
+      "file": "8d9b639536a4a514bc02cc21.mp3",
+      "sha256": "81814bda5ed5c55a5d61a10e706a3840ff40f0dc4b0cff218f28349f69ffbcce"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a wheelbarrow. Your turn.",
+      "file": "d6e55e7af361946f6e05b491.mp3",
+      "sha256": "a7697b7ba6f826265f38b771aa0e730853b696a4cb4e64509ae8effd3c82da42"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a bucket. Your turn.",
+      "file": "ec0e9aa5719a933ac126838a.mp3",
+      "sha256": "01ade8743ed0f91a43691e7141e5e4b682e3b5a27de594dc7ba9f4e5d5680b60"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a bicycle. Your turn.",
+      "file": "bfbb2182b29374e4de275fea.mp3",
+      "sha256": "b62b03b11759d4772e22dab2c995dec66d93c886a42a0ef77895d5be26e4c113"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a scarecrow. Your turn.",
+      "file": "e011baedf46ab2704412686a.mp3",
+      "sha256": "09a913e2cf600b55142d81580a8a7d15a698a9c61504ead7d34f4d738bfbabcc"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a pineapple. Your turn.",
+      "file": "bc0b7e28049c6e24f0ef8627.mp3",
+      "sha256": "d058dcb2ea42f4ea106571eaddb22d7c445b05a16fecd4c84ee02edb214940a9"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a snowman. Your turn.",
+      "file": "91c834b90d97c4d3306733d2.mp3",
+      "sha256": "1b8b8abb2c4dbf35ae1f8651a0fa3f15298810c164632692528adfd36b5a1f61"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a traffic light. Your turn.",
+      "file": "99d41cc6d33ac2b45ae6a407.mp3",
+      "sha256": "a0e27695f37a83688591130c0f85ab860d8d7a364ab8f8d5b11a2d8d9732854b"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a beach ball. Your turn.",
+      "file": "99057d868e89f746fb9fcb02.mp3",
+      "sha256": "63f3bf80174fd3aea1e35dc5b2e9fbdbe84f30ee83c4ee5e7b772d40b8645338"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a toy robot. Your turn.",
+      "file": "1d856a3c62768218eb03a85c.mp3",
+      "sha256": "45bd496204a6eb0905aaa7460be1fc898772e4ce4a8ebe1e4813962f98f2b5c6"
+    },
+    {
+      "text": "Dad took us on a scenic route and we saw a pair of wellies. Your turn.",
+      "file": "37cba0f19d21c9cb7fc70bfe.mp3",
+      "sha256": "285832510e90bfebb06be0f04bcc07d030eb060a22d7291c23dd3538d3099a72"
+    }
+  ]
+}

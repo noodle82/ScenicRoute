@@ -70,3 +70,11 @@ Wallpaper, Fluffing a Duck, Carefree and Funk Game Loop (82% tempo, pitch preser
 Final Connection and Wrong Answers Only each have three cards. Riddles uses 20 seconds; Closest Wins uses 15 seconds with a varied Joe reminder before its final cue period. Guess the Sound uses an invitation before playback and grammatical answer prefixes. Great Minds accepts name lists with or without “and”, allows longer native utterances, and retains a single matching name while asking for another. Listening status occupies a fixed row. Advanced settings saves the Spotter toggle.
 
 The owner reported the previous native audio build worked well on iPhone and in the car. This revision still requires a native Swift build and physical-device verification; local gameplay uses real decoded recordings with a simulated native bridge.
+
+## Launch pacing and information pages
+
+Would You Rather and Defend use 20 seconds; Story is fixed at 60 seconds regardless of player count. Wrong Answers Only selects three questions, then gives each player five seconds on each question in descending entered-age order. Equal or missing ages retain seat order; missing ages follow known ages. Memory uses twenty simple single-item starters, with bundled Joe recordings.
+
+Next/finish/repeat controls can explicitly resume and move on while paused, without first restarting the old narration. Voice scoring remains optional, but the redundant host mute button is removed and host audio starts enabled. Shuffling is retained; a local opening-question history prevents consecutive identical opening cards when another is available, with separate history by trivia age band. Halfway scores are read inside scored games of more than four questions and at the journey midpoint of more than four games, including when that midpoint is a game without points.
+
+Bundled Privacy and Support pages are linked in Advanced settings and the footer. Their public App Store URLs are https://www.bluffle.co.uk/scenicroute/privacy/ and https://www.bluffle.co.uk/scenicroute/support/. Advanced settings also has a confirmed Delete saved data action; it waits for pending name saves, clears generated-name clips and Scenic Route preferences, and leaves unrelated origin data alone.

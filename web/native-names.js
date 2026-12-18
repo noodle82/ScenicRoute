@@ -1,3 +1,5 @@
+import {privacyControls} from './privacy-controls.js';
+import {oldestFirst,avoidRepeatedOpening} from './game-rules.js';
 import {spokenSoundAnswer} from './answer-wording.js';
 import {matchNameList} from './scoring-names.js';
 import {NameAudio,indexedNameStore} from './name-audio.js';
@@ -9,10 +11,11 @@ import {nativeAudioOutput,nativeAudioMediaClass} from './native-audio-output.js'
 import {nativeSoundtrack} from './native-soundtrack.js';
 import {recordedParts} from './recorded-parts.js';
 const engine=new NativeSpeechEngine();
-const names=new NameAudio({store:indexedNameStore(),library:()=>({...globalThis.SCENIC_HOST_AUDIO?.assets,...globalThis.SCENIC_NAME_AUDIO}),
+const nameStore=indexedNameStore();
+const names=new NameAudio({store:nameStore,library:()=>({...globalThis.SCENIC_HOST_AUDIO?.assets,...globalThis.SCENIC_NAME_AUDIO}),
  changed:()=>window.dispatchEvent(new Event('name-audio-changed')),
  offline:async name=>{const audio=await engine.generate(name+'.','bm_george');return {...audio,samples:trimmedSpeech(audio.samples,audio.sampleRate)};}});
-window.ScenicNames=names;window.ScenicSoundAnswer=spokenSoundAnswer;
+window.ScenicGameRules={oldestFirst,avoidRepeatedOpening};window.ScenicNames=names;window.ScenicSoundAnswer=spokenSoundAnswer;
 const match=window.ScenicSpeech.match;
 window.ScenicSpeech.match=(text,players,singleWinner=false,alternatives=[],aliases={})=>{
  const result=match(text,players,singleWinner,alternatives,aliases);if(result!==null||singleWinner)return result;
@@ -27,4 +30,5 @@ window.ScenicSoundtrack=nativeSoundtrack(window.ScenicSoundtrack,{getContext,nat
 const original=window.ScenicNarration;
 const recorded={...original,parts:text=>recordedParts(text,{...window.SCENIC_HOST_AUDIO?.assets,...names.assets(),...window.SCENIC_ENGAGEMENT_AUDIO},original.normal,original.parts)};
 window.ScenicNarration=continuousNarration(recorded,{contextFactory:getContext,nativeOutput:native});
+privacyControls(names,nameStore);
 window.dispatchEvent(new Event('name-audio-ready'));

@@ -1,0 +1,25 @@
+{
+  "provider": "ElevenLabs",
+  "voice": "Grandfather Joe",
+  "voiceId": "0lp4RIz96WD1RUtvEu3Q",
+  "generatedOnce": true,
+  "runtimeRequests": false,
+  "characters": 125,
+  "clips": [
+    {
+      "text": "Halfway there. Let’s see who’s in front.",
+      "file": "88d16b29fe7c0064b807fbe8.mp3",
+      "sha256": "bf55d6ccfdcdc3e938256b2c9d48f0937400db10e2a4f1ba210a200a979e307f"
+    },
+    {
+      "text": "Time for a quick look at the scores.",
+      "file": "f43bf272ba77d520d0e47a75.mp3",
+      "sha256": "e1bba4dd6a8ce8f5cb0a28758637545ce8f5cb2ad38340120fe9c2ce2209fcd2"
+    },
+    {
+      "text": "We’re at the halfway point. How’s everyone doing?",
+      "file": "75f5c73ae205c7d1445b649f.mp3",
+      "sha256": "aadfad11d0e13ce1da43f1bd50c5aaedb6435de9e0b8139c64b5d8244adbe9ed"
+    }
+  ]
+}
