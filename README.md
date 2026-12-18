@@ -55,7 +55,7 @@ The simulator check also asks AVAudioPlayer to decode the exact rendered score, 
 
 The Bluetooth call-screen issue remains unresolved until measured on the owner's iPhone and car. The prototype requests the **phone microphone** with stereo Bluetooth output enabled, deliberately omits the Bluetooth hands-free option, and aborts listening if a hands-free route is detected. This is an experimental routing choice, not a claim that all head units comply.
 
-Advanced settings provides **Check car audio route** and native permission checks. Validate Joe → sound clip → timer → winner prompt → automatic recognition → points → next question repeatedly. Also check cabin noise, name pronunciation, low-volume music and clear timer pulses, pause, real calls and returning to playback. The first build deliberately pauses on background/audio interruption; automatic background/locked-screen play is not yet implemented. A diagnostic or simulator pass cannot close the car-audio release blocker.
+Game settings provides saved playback choices and music volume. Optional name recognition and permission checks are under **Help with listening**; developer route diagnostics are not exposed in release settings. Validate Joe → sound clip → timer → winner prompt → automatic recognition → points → next question repeatedly. Also check cabin noise, name pronunciation, low-volume music and clear timer pulses, pause, real calls and returning to playback. The first build deliberately pauses on background/audio interruption; automatic background/locked-screen play is not yet implemented. A diagnostic or simulator pass cannot close the car-audio release blocker.
 
 App microphone recognition requires supported on-device English recognition; unsupported devices report that limitation instead of silently sending speech to a cloud recogniser. Passenger tapping remains a fallback for scoring, not the resolution of hands-free compatibility.
 
@@ -67,7 +67,7 @@ Thinking periods no longer open the microphone for spoken pause commands. Use th
 
 Wallpaper, Fluffing a Duck, Carefree and Funk Game Loop (82% tempo, pitch preserved) are bundled offline with Kevin MacLeod / CC BY 4.0 credits and source hashes. Music starts at the beginning of thinking time and loops until its deadline; timer pulses are separate native cues. Story now has music throughout.
 
-Final Connection and Wrong Answers Only each have three cards. Riddles uses 20 seconds; Closest Wins uses 15 seconds with a varied Joe reminder before its final cue period. Guess the Sound uses an invitation before playback and grammatical answer prefixes. Great Minds accepts name lists with or without “and”, allows longer native utterances, and retains a single matching name while asking for another. Listening status occupies a fixed row. Advanced settings saves the Spotter toggle.
+Final Connection and Wrong Answers Only each have three cards. Riddles uses 20 seconds; Closest Wins uses 15 seconds with a varied Joe reminder before its final cue period. Guess the Sound uses an invitation before playback and grammatical answer prefixes. Great Minds accepts name lists with or without “and”, allows longer native utterances, and retains a single matching name while asking for another. Listening status occupies a fixed row. Game settings saves the Spotter toggle.
 
 The owner reported the previous native audio build worked well on iPhone and in the car. This revision still requires a native Swift build and physical-device verification; local gameplay uses real decoded recordings with a simulated native bridge.
 
@@ -77,4 +77,10 @@ Would You Rather and Defend use 20 seconds; Story is fixed at 60 seconds regardl
 
 Next/finish/repeat controls can explicitly resume and move on while paused, without first restarting the old narration. Voice scoring remains optional, but the redundant host mute button is removed and host audio starts enabled. Shuffling is retained; a local opening-question history prevents consecutive identical opening cards when another is available, with separate history by trivia age band. Halfway scores are read inside scored games of more than four questions and at the journey midpoint of more than four games, including when that midpoint is a game without points.
 
-Bundled Privacy and Support pages are linked in Advanced settings and the footer. Their public App Store URLs are https://www.bluffle.co.uk/scenicroute/privacy/ and https://www.bluffle.co.uk/scenicroute/support/. Advanced settings also has a confirmed Delete saved data action; it waits for pending name saves, clears generated-name clips and Scenic Route preferences, and leaves unrelated origin data alone.
+Bundled Privacy and Support pages are linked in Game settings and the footer. Their public App Store URLs are https://www.bluffle.co.uk/scenicroute/privacy/ and https://www.bluffle.co.uk/scenicroute/support/. Game settings → Privacy & saved data has a confirmed Clear saved data action; it waits for pending name saves, clears generated-name clips and Scenic Route preferences, and leaves unrelated origin data alone.
+
+## Approved home and settings update — 18 December 2026
+
+The welcome buttons now match in size: pale-purple Meet the host and peach How does it work. Pro details open from a compact button; the upgrade action remains unavailable and clearly marked Coming soon. Game settings contains the three normal playback switches, saved automatic-play preference and music level. Credits retain all original attribution links inside settings. Name tests are optional Help with listening tools; native audio diagnostics are not part of the public UI. The redundant footer brand text is removed.
+
+The Spotter shortcut remains beneath the cog but is hidden until the initial introduction completes successfully. Interrupted introductions remain pending, and stale completion after pause/restart/disable cannot reveal the shortcut.
