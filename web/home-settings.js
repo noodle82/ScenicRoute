@@ -1,3 +1,4 @@
+import {showDialog} from './dialog-focus.js';
 const settingsMarkup=`
 <dialog id="gameSettings" class="journey-settings" aria-labelledby="settingsTitle">
  <div class="settings-heading"><h2 id="settingsTitle">Game settings</h2><button type="button" class="settings-done" data-close="gameSettings">Done</button></div>
@@ -43,7 +44,7 @@ function mountHome(){
  const host=byId('voicePreview');host.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m11 5-6 4H2v6h3l6 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg><span>Meet the host</span>';byId('howItWorks').textContent='How does it work?';
  document.querySelector('footer').childNodes.forEach(node=>{if(node.nodeType===Node.TEXT_NODE)node.textContent='';});
  const stopPreview=()=>{window.stopRecognition?.();window.cancelAudio?.();musicHint.textContent='';};
- const open=(button,id)=>button.addEventListener('click',()=>{stopPreview();byId(id).showModal();});
+ const open=(button,id)=>button.addEventListener('click',()=>{stopPreview();showDialog(byId(id),button);});
  open(settingsButton,'gameSettings');open(proButton,'proDetails');open(byId('openListeningHelp'),'listeningHelp');open(byId('openPrivacySettings'),'privacySettings');
  document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>{stopPreview();byId(button.dataset.close).close();}));
  for(const id of ['gameSettings','listeningHelp','privacySettings','proDetails'])for(const event of ['close','cancel'])byId(id).addEventListener(event,stopPreview);

@@ -3,6 +3,7 @@ export function homeApp(input){let app=input;const change=(a,b)=>{if(!app.includ
  change('spotterEnabled:p.spotterEnabled!==false,audio:', 'auto:p.auto!==false,spotterEnabled:p.spotterEnabled!==false,audio:');
  change('JSON.stringify({spotterEnabled,players,ages:', 'JSON.stringify({auto:$("autoplay").checked,spotterEnabled,players,ages:');
  change('$("autoplay").checked=true;', '$("autoplay").checked=prefs.auto!==false;\n$("autoplay").addEventListener("change",savePrefs);');
+ change('const jump = id => {const el=$(id);el.scrollIntoView({block:"start"});el.focus({preventScroll:true});};','const jump = id => {const el=$(id);el.scrollIntoView({block:"start"});el.querySelector("button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href]")?.focus({preventScroll:true});};');
  change('const spotButton=run.spotEnabled&&!final', 'const spotButton=run.spotEnabled&&run.spotIntroduced&&!final');
  change('document.body.classList.add("playing");$("setup").hidden=true;', 'run.spotIntroduced=false;run.spotIntroText=run.spotNotice;\n document.body.classList.add("playing");$("setup").hidden=true;');
  change('const notices=[run.scoreNotice,run.spotNotice].filter(Boolean);', 'const notices=[run.scoreNotice,ScenicSpotterIntro.pendingNotice(run)].filter(Boolean);');
@@ -26,5 +27,5 @@ export function homeHTML(html){
   ['<button class="outline" type="button" id="retryNames">Prepare player names again</button>',''],
   ['<p class="small">Joe’s common names are included. Other names prepare on this device before play. No player names or ages are sent to a speech service.</p>','']
  ]){if(!html.includes(from))throw Error('Home HTML revision missing '+from.slice(0,70));html=html.replace(from,to);}
- return html.replace('</head>','<link rel="stylesheet" href="./home-ui.css"></head>');
+ return html.replace('id="planner" tabindex="-1"','id="planner"').replace('id="gamePanel" tabindex="-1"','id="gamePanel"').replace('src="./journey-overview.js"','src="./journey-overview.js?ui=2"').replace('src="./app.js?v=57"','src="./app.js?v=58"').replace('</head>','<link rel="stylesheet" href="./home-ui.css"></head>');
 }
