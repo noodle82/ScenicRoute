@@ -25,14 +25,14 @@ export function nativeAudioOutput(device){
  function stop(channel,id){const row=active.get(channel),target=id||row?.id;if(row&&(!id||row.id===id))finish(row,false);
   if(!target)return Promise.resolve();return enqueue(()=>device.stopAudio({channel,id:target}));
  }
- function play(channel,payload,{offset=0,volume=1,deadlineMs}={}){
+ function play(channel,payload,{offset=0,volume=1,deadlineMs,loopUntilMs}={}){
   const previous=active.get(channel);if(previous){finish(previous,false);enqueue(()=>device.stopAudio({channel,id:previous.id}));}
   const id='audio-'+(++serial);let resolve;const done=new Promise(r=>resolve=r),row={id,channel,resolve,finished:false};active.set(channel,row);
   trace('requested',{id,channel});
   const started=enqueue(async()=>{
    await ready;if(row.finished)return{canceled:true};
    if(typeof device.playAudio!=='function'||typeof device.stopAudio!=='function')throw Error('This app is missing its native audio output.');
-   const info=await device.playAudio({id,channel,...payload,offset,volume,...(deadlineMs===undefined?{}:{deadlineMs})});
+   const info=await device.playAudio({id,channel,...payload,offset,volume,...(deadlineMs===undefined?{}:{deadlineMs}),...(loopUntilMs===undefined?{}:{loopUntilMs})});
    if(!row.finished){trace('started',{id,channel,duration:info.duration});row.timer=setTimeout(()=>{finish(row,false,Error('Native audio did not complete.'));enqueue(()=>device.stopAudio({channel,id}));},Math.max(3000,((info.duration||0)-(info.offset||0))*1000+4000));}
    return info;
   });

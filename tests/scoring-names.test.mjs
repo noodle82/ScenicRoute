@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {matchNameList} from '../web/scoring-names.js';
+test('matching names accepts comma, and, or adjacent spoken names without dropping anyone',()=>{for(const text of ['Mum, Dad, Joe','Mum and Dad and Joe','Mum Dad Joe'])assert.deepEqual(matchNameList(text,['Mum','Dad','Joe']),[0,1,2]);assert.deepEqual(matchNameList('Dad',['Mum','Dad']),[1]);});
+test('unknown or ambiguous names cannot create an accidental scoring list',()=>{assert.equal(matchNameList('Mum and someone else',['Mum','Dad']),null);assert.equal(matchNameList('Ann Marie',['Ann','Marie','Ann Marie']),null);assert.deepEqual(matchNameList('Mummy Dad',['Mum','Dad'],{mum:['mummy']}),[0,1]);});

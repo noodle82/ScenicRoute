@@ -8,5 +8,13 @@ globalThis.SCENIC_ENGAGEMENT_AUDIO={
   "think you've got it": "./audio/engagement/4c5171a15aa66a7a101c8e82.mp3",
   "the answer is": "./audio/engagement/d9191a43c64b288e18de9846.mp3",
   "the answer is a": "./audio/engagement/39e93e6682e84d9fef8c5f62.mp3",
-  "the answer is an": "./audio/engagement/c2998ccb84193a6efc06c0a0.mp3"
+  "the answer is an": "./audio/engagement/c2998ccb84193a6efc06c0a0.mp3",
+  "guess the sound": "./audio/engagement/d4012d50b5984ab0372648bf.mp3",
+  "i'll play a sound twice listen carefully then tell me what made it after the beep one person says the winner's name": "./audio/engagement/3a18d5c5764bcecc6c5869a1.mp3",
+  "pause whenever you like using the pause button": "./audio/engagement/d9d7e9e3fb492ac7879dde48.mp3",
+  "i'll read each riddle twice you have twenty seconds to work it out together": "./audio/engagement/d0d24b8bb58cd24e285f56aa.mp3",
+  "has everyone said an answer": "./audio/engagement/726564a700993b293190a780.mp3",
+  "everyone got a number here comes the answer": "./audio/engagement/83ca4fa234c78032e99eb5bd.mp3",
+  "any more guesses before we find out": "./audio/engagement/6fd4415f3d4a61b54a3af943.mp3",
+  "who else matched say another name after the beep": "./audio/engagement/5ed5ec8e395de3d6a7cc2b1f.mp3"
 };

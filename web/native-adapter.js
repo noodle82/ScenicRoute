@@ -14,7 +14,7 @@ window.ScenicNative=(()=>{
   constructor(){this.id='listen-'+(++serial);this.phrases=[];this.canceled=false;}
   async start(){this.canceled=false;try{await listeners;await stop;if(this.canceled)return;active=this;
    const words=window.ScenicNames?.currentPlayers||[];
-   await device.startListening({id:this.id,phrases:[...words,'yes','no','pause','repeat','skip','skip spotter','nobody','everyone']});if(active===this&&!this.canceled)this.onstart?.();
+   await device.startListening({id:this.id,multiName:!!this.multiName,phrases:[...words,'yes','no','pause','repeat','skip','skip spotter','nobody','everyone']});if(active===this&&!this.canceled)this.onstart?.();
   }catch(e){if(active===this){active=null;this.onerror?.({error:e.code||'audio-capture',message:e.message});this.onend?.();}}}
   abort(){this.canceled=true;if(active===this){active=null;stop=device.stopListening().catch(()=>{});} }
   stop(){this.abort();}

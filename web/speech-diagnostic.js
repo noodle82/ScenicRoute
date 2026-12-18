@@ -22,9 +22,9 @@ try{
  // OfflineAudioContext decodes real bundled bytes without an autoplay gesture.
  const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000);
  report.musicRecordings=[];
- for(const track of ['lobby','bossa','classic']){
+ for(const track of ['wallpaper','duck','funk','carefree']){
   update('Checking bundled music and timer: '+track);
-  const decoded=await decoder.decodeAudioData(await recordingBytes('./audio/music/elevator-'+track+'-v4.mp3'));
+  const decoded=await decoder.decodeAudioData(await recordingBytes('./audio/music/'+track+'-v1.mp3'));
   speechBounds(decoded.getChannelData(0),decoded.sampleRate);
   if(decoded.duration<29.9)throw Error('Music timer recording is incomplete: '+track);
   report.musicRecordings.push({track,decoded:true,duration:decoded.duration});

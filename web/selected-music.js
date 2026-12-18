@@ -1,0 +1,1 @@
+globalThis.SCENIC_SELECTED_MUSIC=[{"id": "wallpaper", "label": "Wallpaper", "url": "./audio/music/wallpaper-v1.mp3"}, {"id": "duck", "label": "Fluffing a Duck", "url": "./audio/music/duck-v1.mp3"}, {"id": "funk", "label": "Funk Game Loop (slower)", "url": "./audio/music/funk-v1.mp3"}, {"id": "carefree", "label": "Carefree", "url": "./audio/music/carefree-v1.mp3"}];

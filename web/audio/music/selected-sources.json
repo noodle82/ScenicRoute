@@ -1,0 +1,59 @@
+{
+  "author": "Kevin MacLeod",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "tracks": [
+    {
+      "id": "wallpaper",
+      "title": "Wallpaper",
+      "isrc": "USUAN1100843",
+      "tempoFactor": 1,
+      "sourceStart": 10,
+      "duration": 30,
+      "url": "./audio/music/wallpaper-v1.mp3",
+      "sourceURL": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100843",
+      "downloadURL": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wallpaper.mp3",
+      "sha256": "900b27bcc8fdce1d33d34334f429eb7263de5e17bef09a69a6f08428692a6cb8",
+      "sourceSHA256": "9fa810e5193c88f1b360537366f210f16c2588106d5292f0659e9957fa274f96"
+    },
+    {
+      "id": "duck",
+      "title": "Fluffing a Duck",
+      "isrc": "USUAN1100768",
+      "tempoFactor": 1,
+      "sourceStart": 3,
+      "duration": 30,
+      "url": "./audio/music/duck-v1.mp3",
+      "sourceURL": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100768",
+      "downloadURL": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fluffing%20a%20Duck.mp3",
+      "sha256": "3fc419a9b697293b2d72dc9705277a1ff45befeaaaf4bf2779ea38648e627335",
+      "sourceSHA256": "cb23b1833c35e391de10d998d6a40cfc760565ce31d23014c86025523ca8239b"
+    },
+    {
+      "id": "funk",
+      "title": "Funk Game Loop",
+      "isrc": "USUAN1100839",
+      "tempoFactor": 0.82,
+      "sourceStart": 6,
+      "duration": 30,
+      "url": "./audio/music/funk-v1.mp3",
+      "sourceURL": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100839",
+      "downloadURL": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funk%20Game%20Loop.mp3",
+      "sha256": "46eaedc24ac85271ba843c7c1c9815eb6d52de660e95a5530232055033c2a7ee",
+      "sourceSHA256": "77ee6c6263db62f5a14ecfdf9e8f758c61683a9d139e611a64790800bd9ea24f"
+    },
+    {
+      "id": "carefree",
+      "title": "Carefree",
+      "isrc": "USUAN1400037",
+      "tempoFactor": 1,
+      "sourceStart": 15,
+      "duration": 30,
+      "url": "./audio/music/carefree-v1.mp3",
+      "sourceURL": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037",
+      "downloadURL": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3",
+      "sha256": "d02b606ec55a3650563119c4922d5487463ce20e67a58e9e64d4784ff65c0245",
+      "sourceSHA256": "8433b770a630d9b1594fd484442c677907ece899a4d149954cd2e74fd733e311"
+    }
+  ]
+}

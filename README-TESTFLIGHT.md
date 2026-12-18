@@ -66,3 +66,13 @@ Advanced settings provides **Check car audio route** and native permission check
 App microphone recognition requires supported on-device English recognition; unsupported devices report that limitation instead of silently sending speech to a cloud recogniser. Passenger tapping remains a fallback for scoring, not the resolution of hands-free compatibility.
 
 Native speech is adapted from the owner's Spelloids implementation. Model, runtime, phonemizer and eSpeak licence/provenance notices are preserved under `web/vendor/speech`. No changes are published to the existing website by creating this app target.
+
+## 18 December gameplay and music revision
+
+Thinking periods no longer open the microphone for spoken pause commands. Use the pause button; voice recognition remains for scoring and Spotter answers. An active game disables the iOS automatic idle timer, restored on return to the planner. Confirming Exit Game returns directly to the planner, including from a paused audio error.
+
+Wallpaper, Fluffing a Duck, Carefree and Funk Game Loop (82% tempo, pitch preserved) are bundled offline with Kevin MacLeod / CC BY 4.0 credits and source hashes. Music starts at the beginning of thinking time and loops until its deadline; timer pulses are separate native cues. Story now has music throughout.
+
+Final Connection and Wrong Answers Only each have three cards. Riddles uses 20 seconds; Closest Wins uses 15 seconds with a varied Joe reminder before its final cue period. Guess the Sound uses an invitation before playback and grammatical answer prefixes. Great Minds accepts name lists with or without “and”, allows longer native utterances, and retains a single matching name while asking for another. Listening status occupies a fixed row. Advanced settings saves the Spotter toggle.
+
+The owner reported the previous native audio build worked well on iPhone and in the car. This revision still requires a native Swift build and physical-device verification; local gameplay uses real decoded recordings with a simulated native bridge.

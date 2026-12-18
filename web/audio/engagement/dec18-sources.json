@@ -1,0 +1,50 @@
+{
+  "provider": "ElevenLabs",
+  "voice": "Grandfather Joe",
+  "voiceId": "0lp4RIz96WD1RUtvEu3Q",
+  "generatedOnce": true,
+  "runtimeRequests": false,
+  "characters": 419,
+  "clips": [
+    {
+      "text": "Guess the Sound.",
+      "file": "d4012d50b5984ab0372648bf.mp3",
+      "sha256": "868ae35c745393375b22563385f8292ad5f74f9986f8c25e3d19fc245e8c35e2"
+    },
+    {
+      "text": "I’ll play a sound twice. Listen carefully, then tell me what made it. After the beep, one person says the winner’s name.",
+      "file": "3a18d5c5764bcecc6c5869a1.mp3",
+      "sha256": "35dd61d6a6ad4d8fe110aab4ec23bf6297a73b9e5676f3b996f4cebdd0f5ea45"
+    },
+    {
+      "text": "Pause whenever you like using the pause button.",
+      "file": "d9d7e9e3fb492ac7879dde48.mp3",
+      "sha256": "bb17ec54ae4170299c3d95c18cae3e548238d406c64de778acc76290b18d8d0d"
+    },
+    {
+      "text": "I’ll read each riddle twice. You have twenty seconds to work it out together.",
+      "file": "d0d24b8bb58cd24e285f56aa.mp3",
+      "sha256": "78dc2dd14cdb3e0a8cc82bbe40df46dd9e978bc62a68f48529b82feb663b3efb"
+    },
+    {
+      "text": "Has everyone said an answer?",
+      "file": "726564a700993b293190a780.mp3",
+      "sha256": "1c69ac1cedaa084bce9a83cd1591ce9ceb2d1bc3661100aa122b684750c9af64"
+    },
+    {
+      "text": "Everyone got a number? Here comes the answer.",
+      "file": "83ca4fa234c78032e99eb5bd.mp3",
+      "sha256": "fbcd9d2b63f96bb872f067db9f3959055f851ce61c5908ff7fffdcbca3e19888"
+    },
+    {
+      "text": "Any more guesses before we find out?",
+      "file": "6fd4415f3d4a61b54a3af943.mp3",
+      "sha256": "723d79d7c4ea43ac02b9a4f05f57ef686b7005548b166ea254721f4e9faed84f"
+    },
+    {
+      "text": "Who else matched? Say another name after the beep.",
+      "file": "5ed5ec8e395de3d6a7cc2b1f.mp3",
+      "sha256": "1f0ba8df7311bffa5d4332831748903093073d784dd9c84d79ed0d9094de20ff"
+    }
+  ]
+}

@@ -149,6 +149,7 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDeleg
                 input.installTap(onBus:0,bufferSize:1024,format:format) { buffer,_ in request.append(buffer) }
                 self.tapInstalled=true
                 let activeID=self.listeningID
+                let settlingDelay: TimeInterval = call.getBool("multiName") == true ? 1.6 : 0.75
                 self.task=recognizer.recognitionTask(with:request) { [weak self] result,error in
                     DispatchQueue.main.async {
                         guard let self,self.listeningID != nil,self.listeningID == activeID else { return }
@@ -157,13 +158,13 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDeleg
                             self.settle?.cancel()
                             if result.isFinal { self.completeListening(); return }
                             let settle=DispatchWorkItem { [weak self] in self?.completeListening() }
-                            self.settle=settle;DispatchQueue.main.asyncAfter(deadline:.now()+0.75,execute:settle)
+                            self.settle=settle;DispatchQueue.main.asyncAfter(deadline:.now()+settlingDelay,execute:settle)
                         } else if let error { self.failListening("recognition-failed",error.localizedDescription) }
                     }
                 }
                 engine.prepare();try engine.start()
                 let timeout=DispatchWorkItem { [weak self] in self?.failListening("no-speech","No speech was heard.") }
-                self.timeout=timeout;DispatchQueue.main.asyncAfter(deadline:.now()+8,execute:timeout)
+                self.timeout=timeout;DispatchQueue.main.asyncAfter(deadline:.now()+(call.getBool("multiName") == true ? 12 : 8),execute:timeout)
                 call.resolve(self.route())
             } catch { self.endListening();call.reject(error.localizedDescription,"audio-capture") }
         }
@@ -228,6 +229,9 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDeleg
                 if self.listeningID == nil { try self.playback() }
                 self.stopAudioChannel(channel,reason:"replaced")
                 let player = try self.audioPlayer(for:call)
+                let loopUntil = channel == "music" ? call.getDouble("loopUntilMs") : nil
+                let loopSeconds = loopUntil.map { max(0, min(1800, $0 / 1000 - Date().timeIntervalSince1970)) }
+                if loopUntil != nil { player.numberOfLoops = -1 }
                 var offset = max(0,call.getDouble("offset") ?? 0)
                 if let deadline = call.getDouble("deadlineMs") { offset = max(0,player.duration - (deadline / 1000 - Date().timeIntervalSince1970)) }
                 guard offset < player.duration else { call.resolve(["duration":player.duration,"completed":true]);self.notifyListeners("audio",data:["id":id,"channel":channel,"type":"ended"]);return }
@@ -239,11 +243,11 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDeleg
                 guard player.prepareToPlay(), player.play() else { throw NSError(domain:"ScenicAudio",code:14,userInfo:[NSLocalizedDescriptionKey:"Native audio output could not start."]) }
                 let timeout = DispatchWorkItem { [weak self] in
                     guard let self, self.players[channel]?.id == id else { return }
-                    self.stopAudioChannel(channel,reason:"playback-timeout",eventType:"error")
+                    self.stopAudioChannel(channel,reason:loopUntil != nil ? "completed" : "playback-timeout",eventType:loopUntil != nil ? "ended" : "error")
                 }
                 entry.timeout = timeout
-                DispatchQueue.main.asyncAfter(deadline:.now()+max(3,player.duration-offset+3),execute:timeout)
-                call.resolve(["duration":player.duration,"offset":offset,"backend":"native-avplayer"])
+                DispatchQueue.main.asyncAfter(deadline:.now()+(loopSeconds ?? max(3,player.duration-offset+3)),execute:timeout)
+                call.resolve(["duration":loopSeconds ?? player.duration,"offset":offset,"backend":"native-avplayer"])
             } catch { self.stopAudioChannel(channel,reason:"start-failed");call.reject(error.localizedDescription,"audio-playback") }
         }
     }
