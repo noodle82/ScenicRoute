@@ -1,9 +1,10 @@
 import {recordingBytes} from './continuous-narration.js';
+import {decodeRecording} from './audio-decode.js';
 export function nativeSoundtrack(previous,{getContext,read=recordingBytes,nativeOutput=null}={}){
  const tracks=globalThis.SCENIC_SELECTED_MUSIC||previous.tracks,cache=new Map(),tones=new Set(),cueTimers=new Set();let index=0,last=-1,level=previous.status().level,serial=0,job,source,gain,playing=false,error='',lastDeadline=0;
  const url=()=>tracks[index].url;
  const arm=()=>{const ctx=getContext();if(!nativeOutput&&ctx.state!=='running')ctx.resume().catch(()=>{});return ctx;};
- function decode(path){if(!cache.has(path)){const pending=(async()=>{const bytes=await read(path),buffer=await getContext().decodeAudioData(bytes);
+ function decode(path){if(!cache.has(path)){const pending=(async()=>{const bytes=await read(path),buffer=await decodeRecording(getContext(),bytes,{url:path});
   if(tracks.some(track=>track.url===path)){
    // Match the bed loudness before the user’s music slider. Timer cues are
    // scheduled separately, so long turns can loop without early countdown beeps.
