@@ -18,7 +18,8 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDeleg
         CAPPluginMethod(name: "stopListening", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "playAudio", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stopAudio", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "inspectAudio", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "inspectAudio", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "decodeAudio", returnType: CAPPluginReturnPromise)
     ]
     private let audio = AVAudioSession.sharedInstance()
     private var engine: AVAudioEngine?
@@ -33,6 +34,7 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDeleg
     private var playbackReady = false
     private var players: [String: ScenicAudioPlayback] = [:]
     private var lastTranscripts: [String] = []
+    private let audioDecodeQueue = DispatchQueue(label: "uk.co.bluffle.scenicroute.audio-decode", qos: .userInitiated)
     private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-GB"))
 
     public override func load() {
@@ -81,7 +83,7 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDeleg
          "speechAuthorised":SFSpeechRecognizer.authorizationStatus() == .authorized,
          "microphoneAuthorised":audio.recordPermission == .granted,
          "listening":listeningID != nil,"interrupted":audioInterrupted,"ios":UIDevice.current.systemVersion,
-         "audioBackend":"native-avplayer","activeAudioChannels":Array(players.keys).sorted()]
+         "audioBackend":"native-avplayer","audioDecodeBackend":"native-avfoundation","activeAudioChannels":Array(players.keys).sorted()]
     }
     @objc func status(_ call: CAPPluginCall) { DispatchQueue.main.async { call.resolve(self.route()) } }
     @objc func setGameAppearance(_ call: CAPPluginCall) {
@@ -197,7 +199,10 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDeleg
             }
             return try AVAudioPlayer(data:data)
         }
-        guard var path = call.getString("path"), let base = Bundle.main.resourceURL?.appendingPathComponent("public", isDirectory:true) else {
+        return try AVAudioPlayer(contentsOf:bundledAudioURL(call.getString("path")))
+    }
+    private func bundledAudioURL(_ value: String?) throws -> URL {
+        guard var path = value, let base = Bundle.main.resourceURL?.appendingPathComponent("public", isDirectory:true) else {
             throw NSError(domain:"ScenicAudio",code:11,userInfo:[NSLocalizedDescriptionKey:"Missing bundled recording."])
         }
         if path.hasPrefix("./") { path.removeFirst(2) }
@@ -208,7 +213,53 @@ public class ScenicDevicePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDeleg
         guard file.path.hasPrefix(base.standardizedFileURL.path + "/") else {
             throw NSError(domain:"ScenicAudio",code:13,userInfo:[NSLocalizedDescriptionKey:"Invalid recording path."])
         }
-        return try AVAudioPlayer(contentsOf:file)
+        return file
+    }
+    @objc func decodeAudio(_ call: CAPPluginCall) {
+        let path = call.getString("path")
+        audioDecodeQueue.async {
+            do {
+                let file = try AVAudioFile(forReading:self.bundledAudioURL(path), commonFormat:.pcmFormatFloat32, interleaved:false)
+                let format = file.processingFormat
+                guard file.length > 0, format.sampleRate > 0, file.length <= Int64(format.sampleRate * 90),
+                      format.channelCount >= 1, format.channelCount <= 2,
+                      let input = AVAudioPCMBuffer(pcmFormat:format, frameCapacity:AVAudioFrameCount(file.length)) else {
+                    throw NSError(domain:"ScenicAudio",code:20,userInfo:[NSLocalizedDescriptionKey:"Invalid bundled audio format or length."])
+                }
+                try file.read(into:input)
+                guard input.frameLength > 0,
+                      let target = AVAudioFormat(commonFormat:.pcmFormatFloat32, sampleRate:24000, channels:format.channelCount, interleaved:false) else {
+                    throw NSError(domain:"ScenicAudio",code:21,userInfo:[NSLocalizedDescriptionKey:"Bundled recording contains no samples."])
+                }
+                let output: AVAudioPCMBuffer
+                if format.sampleRate == target.sampleRate {
+                    output = input
+                } else {
+                    let capacity = AVAudioFrameCount(ceil(Double(input.frameLength) * target.sampleRate / format.sampleRate) + 1024)
+                    guard let converter = AVAudioConverter(from:format, to:target),
+                          let converted = AVAudioPCMBuffer(pcmFormat:target, frameCapacity:capacity) else {
+                        throw NSError(domain:"ScenicAudio",code:22,userInfo:[NSLocalizedDescriptionKey:"Bundled audio conversion is unavailable."])
+                    }
+                    var supplied = false
+                    var conversionError: NSError?
+                    let status = converter.convert(to:converted, error:&conversionError) { _, inputStatus in
+                        if supplied { inputStatus.pointee = .endOfStream; return nil }
+                        supplied = true; inputStatus.pointee = .haveData; return input
+                    }
+                    if let conversionError { throw conversionError }
+                    guard status != .error, converted.frameLength > 0 else {
+                        throw NSError(domain:"ScenicAudio",code:23,userInfo:[NSLocalizedDescriptionKey:"Bundled audio conversion produced no samples."])
+                    }
+                    output = converted
+                }
+                guard let channels = output.floatChannelData, output.frameLength > 0 else {
+                    throw NSError(domain:"ScenicAudio",code:24,userInfo:[NSLocalizedDescriptionKey:"Bundled audio samples are unavailable."])
+                }
+                let count = Int(output.frameLength) * MemoryLayout<Float>.size
+                let data = (0..<Int(output.format.channelCount)).map { Data(bytes:channels[$0], count:count).base64EncodedString() }
+                call.resolve(["backend":"native-avfoundation","sampleFormat":"f32le","sampleRate":24000,"frames":Int(output.frameLength),"channelData":data])
+            } catch { call.reject(error.localizedDescription,"audio-decode") }
+        }
     }
     @objc func inspectAudio(_ call: CAPPluginCall) {
         DispatchQueue.main.async {

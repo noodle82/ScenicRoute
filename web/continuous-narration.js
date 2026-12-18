@@ -1,5 +1,6 @@
 import {speechBounds} from './audio-trim.js';
 import {speechRMS,matchedSpeech} from './audio-level.js';
+import {decodeRecording} from './audio-decode.js';
 // Shared by live playback and the hardware-independent WebKit render check.
 export function scheduleNarrationBuffers(context,buffers,{sources=[],onEnded=()=>{}}={}){
  const startAt=context.currentTime+.025;let at=startAt;
@@ -32,7 +33,7 @@ export function continuousNarration(base,{contextFactory=()=>new (window.AudioCo
  const bounded=(promise,ms,label)=>new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error(label)),ms);Promise.resolve(promise).then(value=>{clearTimeout(timeout);resolve(value);},error=>{clearTimeout(timeout);reject(error);});});
  async function decode(url){
   if(cache.has(url)){const value=cache.get(url);cache.delete(url);cache.set(url,value);return value;}
-  const pending=(async()=>{ensure();const raw=await bounded(recordingBytes(url,{fetchClip,baseURL}),8000,'Recording did not load: '+url),decoded=await bounded(context.decodeAudioData(raw),8000,'Recording did not decode: '+url);let bounds;
+  const pending=(async()=>{ensure();const raw=await bounded(recordingBytes(url,{fetchClip,baseURL}),8000,'Recording did not load: '+url),decoded=await decodeRecording(context,raw,{url});let bounds;
    // Treat silence as padding; keep breath/word endings rather than clipping to a fixed length.
    bounds=speechBounds(decoded.getChannelData(0),decoded.sampleRate);
    const output=context.createBuffer(decoded.numberOfChannels,bounds.end-bounds.start,decoded.sampleRate);
