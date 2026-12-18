@@ -1,0 +1,37 @@
+name: Native audio validation
+on:
+  push:
+    branches: [journey-polish-validation]
+    paths: ['web/**', 'native/**', 'scripts/**', 'tests/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Select Xcode 27.2
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
+          xcodebuild -version
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Prepare unsigned native app
+        run: npm run ios:prepare
+      - name: Run regression tests
+        run: npm test
+      - name: Compile and exercise native audio
+        run: node scripts/test-ios-speech-simulator.mjs
+      - name: Save simulator diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-audio-diagnostics
+          path: build/speech-diagnostics/
+          if-no-files-found: ignore
+          retention-days: 7

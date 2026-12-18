@@ -27,6 +27,14 @@ export function nativeSoundtrack(previous,{getContext,read=recordingBytes,native
   const oscillator=ctx.createOscillator(),amp=ctx.createGain(),at=ctx.currentTime+.015;tones.add(oscillator);oscillator.frequency.value=frequency;amp.gain.setValueAtTime(0,at);amp.gain.linearRampToValueAtTime(volume,at+.015);amp.gain.setValueAtTime(volume,at+duration-.035);amp.gain.linearRampToValueAtTime(0,at+duration);oscillator.connect(amp).connect(ctx.destination);oscillator.start(at);oscillator.stop(at+duration+.02);oscillator.onended=()=>{tones.delete(oscillator);oscillator.disconnect();amp.disconnect();};}
  function signal(){const ctx=arm();tone(ctx,740,.48,.42);return 530;}
  function theme(){const ctx=arm();tone(ctx,440,.55,.05);return 600;}
+ function celebrate(){
+  const ctx=arm(),rate=24000,duration=1.45,buffer=ctx.createBuffer(1,Math.ceil(rate*duration),rate),data=buffer.getChannelData(0);
+  const notes=[523.25,659.25,783.99,1046.5];
+  for(let i=0;i<data.length;i++){const t=i/rate;for(let n=0;n<notes.length;n++){const at=n*.18,age=t-at,length=n===3?.72:.22;if(age<0||age>length)continue;const env=Math.min(1,age/.012,(length-age)/.09);data[i]+=.19*env*(Math.sin(2*Math.PI*notes[n]*age)+.25*Math.sin(4*Math.PI*notes[n]*age));}}
+  if(nativeOutput){const task=nativeOutput.playBuffers('cue',[buffer]);tones.add(task);task.started.catch(()=>{});task.done.then(result=>{tones.delete(task);if(result.error)error=result.error.message;});}
+  else {const node=ctx.createBufferSource();node.buffer=buffer;node.connect(ctx.destination);tones.add(node);node.onended=()=>{tones.delete(node);node.disconnect();};node.start();}
+  return duration*1000;
+ }
  function ending(){if(Math.abs(Date.now()-lastDeadline)<400)return 150;tone(arm(),554.365,.38,.08);return 430;}
  function countdown(_ctx,deadline,isValid,onIssue=()=>{}){
   stop();const token=serial,chosen=url();error='';const prepared=decode(chosen);prepared.catch(()=>{});
@@ -41,5 +49,5 @@ export function nativeSoundtrack(previous,{getContext,read=recordingBytes,native
   },0);
  }
 
- return {tracks,arm,preload,stop,setLevel,nextTrack,setTrack:id=>select(Math.max(0,tracks.findIndex(t=>t.id===id))),countdown,signal,theme,ending,get url(){return url();},status:()=>({level,track:tracks[index].id,error,playing})};
+ return {tracks,arm,preload,stop,setLevel,nextTrack,setTrack:id=>select(Math.max(0,tracks.findIndex(t=>t.id===id))),countdown,signal,theme,celebrate,ending,get url(){return url();},status:()=>({level,track:tracks[index].id,error,playing})};
 }

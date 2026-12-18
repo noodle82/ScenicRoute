@@ -21,3 +21,39 @@ body.playing{padding:0}
 .playing #playMicStatus{display:block!important;min-height:36px;height:36px;line-height:18px;overflow:hidden}
 .playing #playMicStatus:empty{visibility:hidden}
 .native-settings input[type=checkbox]{display:inline-block;width:20px;vertical-align:middle;margin-right:8px}
+/* Keep Spotter beneath the settings cog; retain visible keyboard focus. */
+.playing button:focus:not(:focus-visible){outline:none}
+.playing button:active{outline:3px solid #fff;outline-offset:3px}
+.playing .stage-bottom .icon-control:hover:not(:focus-visible):not([aria-expanded=true]){outline:none;filter:none}
+@media(hover:hover) and (pointer:fine){.playing .stage-bottom .icon-control:hover:not(:focus-visible):not([aria-expanded=true]){outline:2px solid #fff;outline-offset:2px;filter:brightness(1.08)}}
+.spot-panel .stage-panel-top h2{font-size:20px;margin:0}
+.spot-panel .stage-panel-top{padding-bottom:12px}
+.spot-panel .stage-panel-content{padding:16px 0 0}
+.spot-target-card{text-align:center;background:#e8f7ef;border-radius:16px;padding:16px 12px;margin-bottom:18px}
+.spot-target-card .spot-panel-art{display:block;width:92px;height:92px;margin:0 auto 10px}
+.spot-target-card .eyebrow{font-size:10px;letter-spacing:.13em;margin:0 0 6px;color:#5e5372}
+.spot-target-card h3{font-size:23px;line-height:1.2;margin:0 0 8px}
+.spot-target-card p:last-child{font-size:14px;margin:0}
+.spot-panel .spot-award-label{font-size:14px;font-weight:700;text-align:center;margin-bottom:10px}
+.spot-player-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.playing .spot-player-grid button{width:100%;min-width:0;padding:12px 8px;overflow-wrap:anywhere;font-size:17px}
+.spot-panel-actions{display:grid;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid #e5dfeb}
+.spot-panel-actions .outline{width:100%;font-size:15px}
+.spot-disable{border:0;background:none;font-size:13px;padding:8px;color:#615273;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.welcome-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.welcome-actions .outline{border-color:#b6a5d0;background:transparent;min-height:46px}
+.journey-overview{color:#302056;background:#fffaf1;border:0;border-radius:24px;width:min(620px,calc(100% - 28px));max-height:calc(100dvh - 40px);padding:24px;overscroll-behavior:contain}
+.journey-overview::backdrop{background:#1c103dbd}
+.overview-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.overview-heading .eyebrow{font-size:10px;letter-spacing:.12em;color:#766085}
+.journey-overview h2{font-size:clamp(25px,6vw,36px);line-height:1.15;letter-spacing:-.04em;margin:22px 0 14px}
+.journey-overview h2 em{color:#7651a9;font-style:normal}
+.overview-intro{font-size:16px;color:#6b6076}
+.overview-steps{list-style:none;padding:0;margin:24px 0;display:grid;gap:22px}
+.overview-steps li{display:flex;gap:14px;align-items:flex-start}
+.overview-steps li>span{display:grid;place-items:center;background:#ffdf6b;border-radius:50%;width:38px;height:38px;flex:none;font-weight:800}
+.overview-steps li:nth-child(2)>span{background:#dfd0f8}.overview-steps li:nth-child(3)>span{background:#c0efd9}
+.overview-steps h3{font-size:18px;line-height:1.25;margin:0 0 5px}
+.overview-steps p{font-size:14px;line-height:1.55;color:#6b6076;margin:0}
+.overview-signoff{text-align:center;background:#eaf6ed;padding:15px;border-radius:14px;font-size:15px;font-weight:700}
+.overview-ready{width:100%;margin-top:8px}
