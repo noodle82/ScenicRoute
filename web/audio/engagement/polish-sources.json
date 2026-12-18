@@ -1,0 +1,175 @@
+{
+  "provider": "ElevenLabs",
+  "voice": "Grandfather Joe",
+  "voiceId": "0lp4RIz96WD1RUtvEu3Q",
+  "generatedOnce": true,
+  "runtimeRequests": false,
+  "characters": 2175,
+  "clips": [
+    {
+      "text": "Wrong Answers Only. We’re going from oldest to youngest. I’ll ask each of you the same question. You have seven seconds to give me a wonderfully wrong answer.",
+      "file": "98c58ab63f42cfc38a1bbbc0.mp3",
+      "sha256": "83e2215ee87af32040d13ab35ba3386092de1f13e2e4c831b7b79578061a1fa9"
+    },
+    {
+      "text": "I’ll read each riddle twice. You have fifteen seconds to work it out together. Then I’ll read it again and reveal the answer.",
+      "file": "8aa2e2cb09aa59c0f10dd3db.mp3",
+      "sha256": "772708c18f696d02659ed6399553b63bccf6b8881385729c653112d1e1880f12"
+    },
+    {
+      "text": "Great Minds. Think of an answer to my category and keep it secret. After three, everybody says it together. Everyone who matches at least one other person gets a point. Then tell me all the matching names.",
+      "file": "0283c5a24dd881ebb4ba895e.mp3",
+      "sha256": "bd5cd1432fa65b22672864388676c5b67327c5678033f2a9eace25193651f494"
+    },
+    {
+      "text": "Pass the Story. I’ll start the story. Then go round the car, adding one sentence each. When everyone has had a turn, go round again. Keep passing the story until I give you the ending. Let’s see where this goes.",
+      "file": "79fa4f29a7c81c16d479b3d8.mp3",
+      "sha256": "193d43de2554d662670cf5af9824a9d6865c2a0e4f5aa412a46f118eaccadd5b"
+    },
+    {
+      "text": "Would You Rather. Choose one of my two options, then go round the car and explain why you chose it. You have twenty seconds. No points, just some highly questionable decisions.",
+      "file": "a5b70bdccff46f1830073781.mp3",
+      "sha256": "817326d87c90a671d1ebd703b98a17e7befc68015ad669e023e2d80befc89741"
+    },
+    {
+      "text": "Choose your answer, then tell the car why. That’s where the fun is.",
+      "file": "9b65728f22a0da127e40e0e5.mp3",
+      "sha256": "718b4ed655226d3c8de80793950b16bb803e3b003b4b3a95e6715b92c03e1118"
+    },
+    {
+      "text": "Well, that should make the next family meeting interesting.",
+      "file": "11c52f11feb465485b94af24.mp3",
+      "sha256": "8776181950820b1a8454b359bfeed79721b7e5febbddf8c137d68b659e5065df"
+    },
+    {
+      "text": "Splendid. We’ve settled absolutely nothing, but we’ve done it with conviction.",
+      "file": "14e4ca7b44c9453bc038d29b.mp3",
+      "sha256": "a4b303b2817a7f26c164324d33ca03c2f8130a14751668eaa054fa581f677a38"
+    },
+    {
+      "text": "I’m leaving that one out of the holiday diary. On we go.",
+      "file": "9f18cce3cef4d740c4061f0a.mp3",
+      "sha256": "4fd5e4d1eb72127d33faf9e55f72f0d0f2881e5cb8f4acba2461511fa1736e43"
+    },
+    {
+      "text": "Right. Let’s move on before somebody changes their mind.",
+      "file": "519408ac8ce047078af7d09f.mp3",
+      "sha256": "89d07f1605c34a135d45429e18def48ad45b8ba910693a931fda88d655cfb4bb"
+    },
+    {
+      "text": "A car full of opinions. Just as I suspected.",
+      "file": "f922255008ccdeccaadabc75.mp3",
+      "sha256": "3bbea6b1a9a77c9793fdaac2fd3dbfeb3a3f73753ada4827a11a6bb564b12e82"
+    },
+    {
+      "text": "The answer is",
+      "file": "d9191a43c64b288e18de9846.mp3",
+      "sha256": "6141f68f6a6ebf1fd9814a4676fbec7c7ef928c227bee4e5ac509f226895192c"
+    },
+    {
+      "text": "And the answer was, of course,",
+      "file": "5f5d7237e5fecde54522004b.mp3",
+      "sha256": "ac6c4e63239c5c9fdb7d3e25aaffcec9a35f40f596556d1bd565416ce864a894"
+    },
+    {
+      "text": "Mystery solved. The answer is",
+      "file": "d0a9805a9ca1ba5b2b6142cf.mp3",
+      "sha256": "a2eab6713fb6ca9179b1c03abe7eebf0683c6306e3238a183b749f114be210f9"
+    },
+    {
+      "text": "Did you get it? The answer is",
+      "file": "0905beb4973bcee486a314cc.mp3",
+      "sha256": "ab85d635c81be7e3da8bad5775cb269b2ea270151be815a120947dd3c8ff52df"
+    },
+    {
+      "text": "Give our champion a proper round of applause! A magnificent performance.",
+      "file": "3a8c12ba41e1480af80a272c.mp3",
+      "sha256": "adcf52f0a949ae2a0f6a302f2ac3444a11b3e1b755affdf149a3f624ecc1364c"
+    },
+    {
+      "text": "A big cheer for our winner! The Scenic Route crown is yours.",
+      "file": "ac1d7b0882546e6891f914ac.mp3",
+      "sha256": "74b10fb00d03a575c51d5fcdab024d8f1c8b24f825a5a4a128ba847710688150"
+    },
+    {
+      "text": "Let’s hear it for our champion! Bragging rights all the way home.",
+      "file": "892487daca4d9337ec72cba1.mp3",
+      "sha256": "89db6622eeb56a14bebe8547c3adcc357ef221e669d8acd03f6937168d94ed2a"
+    },
+    {
+      "text": "A round of applause for our joint champions! Sharing the crown. Very civilised.",
+      "file": "e93b2a612eedd3ccffb7886b.mp3",
+      "sha256": "af0b2efb7e61598e06489130a33bc207abc77bf593d3d96c17a3f0c4cfdb0aeb"
+    },
+    {
+      "text": "Did you enjoy that? Fancy another adventure? Tap Play again for another journey with these players, or Create new journey to plan something different. I’ll be right here. There’s always time for the scenic route.",
+      "file": "b177522c14c99f470b86b99a.mp3",
+      "sha256": "e24c3c86de4c73af1e8af48624dcba7a3563e1e57aadd01b20e6eab3d5dce852"
+    },
+    {
+      "text": "Defend this.",
+      "file": "6a729d306873b90879d1c866.mp3",
+      "sha256": "ccea8db51c9f793eeb3d9c156ee11c1d083624fbeb65cfef131c7bd5d0227d7e"
+    },
+    {
+      "text": "The answer is a",
+      "file": "39e93e6682e84d9fef8c5f62.mp3",
+      "sha256": "0b13f95aa2ca8a066859bf7979ca5adabd93f5961b641a8bc2be6df90916d7d0"
+    },
+    {
+      "text": "The answer is an",
+      "file": "c2998ccb84193a6efc06c0a0.mp3",
+      "sha256": "35adcf054ffd377ddd66e15371c3ca990f65e365813ead27e7587e7052cffb6a"
+    },
+    {
+      "text": "The answer is the",
+      "file": "1e0cf0b86b1b6df4af419ae4.mp3",
+      "sha256": "b3e23efe26be5b452c389ab7f82fe68a370aabf8c4ddde3aaaa466f09d969cd5"
+    },
+    {
+      "text": "And the answer was, of course, a",
+      "file": "48f0e451786de83594633213.mp3",
+      "sha256": "46947d933ce34d020124f80f6be01f923f051a17fe71b854be969f519b20b939"
+    },
+    {
+      "text": "And the answer was, of course, an",
+      "file": "0b4ed98bcc053ab6aef4eea5.mp3",
+      "sha256": "86d6bdcc11be1c75f2cfab58c3c9f9be630f8e31093f02ad5cc9ef14fc665c6b"
+    },
+    {
+      "text": "And the answer was, of course, the",
+      "file": "01bb403181283ac8841f1801.mp3",
+      "sha256": "a41e4eb9217f3711ff60680822fd67c1943a40b602c511435bd391aec01746c9"
+    },
+    {
+      "text": "Mystery solved. The answer is a",
+      "file": "a4be9daeabac83b6540887c0.mp3",
+      "sha256": "8a72b13dce1679b31d68fbd2178311dc6d6ef833be0934766cffddb956f76b8d"
+    },
+    {
+      "text": "Mystery solved. The answer is an",
+      "file": "45474773d2ec56d604584416.mp3",
+      "sha256": "66f95367b5530ac50d078ab277169b716340413ed2e4b92b56856446dbafd74d"
+    },
+    {
+      "text": "Mystery solved. The answer is the",
+      "file": "b67fe760d69be669bfc3efbe.mp3",
+      "sha256": "bd8b761534917493569aee7fe71a711867702f37c4399aebcedd0594fe5cd013"
+    },
+    {
+      "text": "Did you get it? The answer is a",
+      "file": "33ad318d2a7a7008bf220765.mp3",
+      "sha256": "3d54950a6d88b381909fa1188def05c432792939f707176ec5953ac1afb53e32"
+    },
+    {
+      "text": "Did you get it? The answer is an",
+      "file": "eb89920eb03b97dbba73c114.mp3",
+      "sha256": "acd2f1da2f435b378566485593ed1ddf1c16f20bb626d4cfa2f67693d57d76c7"
+    },
+    {
+      "text": "Did you get it? The answer is the",
+      "file": "95c525fd345cd44e11d0d1dc.mp3",
+      "sha256": "6d02ce4761ad06d7461ce1defb2b1ba048681a651f33757ab7af75f269390cc8"
+    }
+  ]
+}
