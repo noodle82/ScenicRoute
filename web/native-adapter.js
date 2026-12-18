@@ -32,11 +32,4 @@ window.addEventListener('DOMContentLoaded',()=>{
  const native=window.ScenicNative;
  const appearance=()=>native.device?.setGameAppearance?.({playing:document.body.classList.contains('playing')}).catch(()=>{});
  new MutationObserver(appearance).observe(document.body,{attributes:true,attributeFilter:['class']});appearance();
- document.getElementById('nativeRoute')?.addEventListener('click',async()=>{
-  const out=document.getElementById('nativeRouteStatus');
-  try{out.textContent=JSON.stringify({route:await native.status(),audio:window.ScenicNativeAudio?.trace()});}catch(e){out.textContent=e.message;}
- });
- document.getElementById('retryNames')?.addEventListener('click',async()=>{
-  await window.ScenicNamesReady;await ScenicNames.prepareAll(ScenicNames.currentPlayers||[],{retry:true});
- });
 });
